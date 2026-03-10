@@ -1,0 +1,3547 @@
+<!DOCTYPE html>
+<html lang="vi" class="light">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>KýSố - Ứng dụng Ký Điện Tử</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<style>
+:root {
+  --primary: #0f4fd6;
+  --primary-light: #3b72f5;
+  --primary-dark: #0a35a0;
+  --accent: #00d4aa;
+  --accent-2: #ff6b35;
+  --bg: #f0f4ff;
+  --surface: #ffffff;
+  --surface-2: #f7f9ff;
+  --border: #dde5f8;
+  --text: #0d1b3e;
+  --text-secondary: #5a6a8a;
+  --text-muted: #8fa3c8;
+  --shadow: 0 4px 24px rgba(15,79,214,0.10);
+  --shadow-lg: 0 12px 48px rgba(15,79,214,0.18);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Be Vietnam Pro', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+/* Scroll */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+/* ===== SCREENS ===== */
+.screen {
+  display: none;
+  flex-direction: column;
+  min-height: 100dvh;
+  animation: fadeSlideIn 0.35s cubic-bezier(0.4,0,0.2,1);
+}
+.screen.active { display: flex; }
+
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== HEADER ===== */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 16px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-logo {
+  width: 36px;
+  height: 36px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 18px;
+}
+
+.brand-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--primary);
+  letter-spacing: -0.5px;
+}
+
+.icon-btn {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-secondary);
+  transition: var(--transition);
+  font-size: 20px;
+}
+.icon-btn:hover { background: var(--surface-2); color: var(--primary); }
+.icon-btn .material-symbols-outlined { font-size: 22px; }
+
+/* ===== BOTTOM NAV ===== */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0; right: 0;
+  z-index: 100;
+  background: rgba(255,255,255,0.95);
+  backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  height: 68px;
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+
+.nav-item {
+  flex: 1;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 3px;
+  padding: 10px 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: var(--text-muted);
+  transition: var(--transition);
+  font-family: 'Be Vietnam Pro', sans-serif;
+}
+.nav-item.active { color: var(--primary); }
+.nav-item .material-symbols-outlined { font-size: 24px; }
+.nav-item span:last-child { font-size: 10px; font-weight: 600; letter-spacing: 0.3px; }
+
+.nav-fab {
+  width: 54px; height: 54px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  border: none;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: white;
+  box-shadow: 0 4px 20px rgba(15,79,214,0.4);
+  transition: var(--transition);
+  transform: translateY(-12px);
+}
+.nav-fab:hover { transform: translateY(-14px) scale(1.05); box-shadow: 0 8px 28px rgba(15,79,214,0.5); }
+.nav-fab .material-symbols-outlined { font-size: 26px; }
+
+/* ===== MAIN CONTENT ===== */
+.main-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 16px;
+  padding-bottom: 88px;
+}
+
+/* ===== HOME SCREEN ===== */
+.stats-banner {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 60%, #6b9fff 100%);
+  border-radius: var(--radius);
+  padding: 24px 20px;
+  color: white;
+  margin-bottom: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.stats-banner::before {
+  content: '';
+  position: absolute;
+  top: -30px; right: -30px;
+  width: 140px; height: 140px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 50%;
+}
+.stats-banner::after {
+  content: '';
+  position: absolute;
+  bottom: -50px; right: 40px;
+  width: 180px; height: 180px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 50%;
+}
+
+.stats-title { font-size: 13px; font-weight: 500; opacity: 0.85; margin-bottom: 6px; }
+.stats-count { font-family: 'Playfair Display', serif; font-size: 40px; font-weight: 700; line-height: 1; margin-bottom: 4px; }
+.stats-sub { font-size: 12px; opacity: 0.75; }
+
+.stats-chips {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+.stat-chip {
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 20px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.stat-chip .dot { width: 6px; height: 6px; border-radius: 50%; }
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.section-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+}
+.section-link {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--primary);
+  border: none;
+  background: none;
+  cursor: pointer;
+  padding: 4px 0;
+}
+
+/* ===== SEARCH ===== */
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: white;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  margin-bottom: 18px;
+  transition: var(--transition);
+}
+.search-bar:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15,79,214,0.08); }
+.search-bar .material-symbols-outlined { color: var(--text-muted); font-size: 20px; }
+.search-bar input { flex: 1; border: none; outline: none; font-family: inherit; font-size: 14px; color: var(--text); background: transparent; }
+.search-bar input::placeholder { color: var(--text-muted); }
+
+/* ===== TABS ===== */
+.tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  padding: 4px;
+  margin-bottom: 18px;
+}
+.tab-btn {
+  flex: 1;
+  padding: 8px 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.tab-btn.active {
+  background: white;
+  color: var(--primary);
+  box-shadow: 0 2px 8px rgba(15,79,214,0.12);
+}
+
+/* ===== DOC CARDS ===== */
+.doc-list { display: flex; flex-direction: column; gap: 10px; }
+
+.doc-card {
+  background: white;
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1.5px solid var(--border);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.doc-card:hover { border-color: var(--primary); box-shadow: var(--shadow); transform: translateY(-1px); }
+
+.doc-icon {
+  width: 48px; height: 48px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px;
+  flex-shrink: 0;
+}
+.doc-icon.pdf { background: rgba(239,68,68,0.1); color: #ef4444; }
+.doc-icon.docx { background: rgba(59,130,246,0.1); color: #3b82f6; }
+.doc-icon.expired { background: rgba(148,163,184,0.1); color: #94a3b8; }
+
+.doc-info { flex: 1; min-width: 0; }
+.doc-name { font-size: 14px; font-weight: 600; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.doc-date { font-size: 11px; color: var(--text-muted); margin-bottom: 6px; }
+.doc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 20px;
+}
+.doc-badge .badge-dot { width: 5px; height: 5px; border-radius: 50%; }
+.badge-signed { background: rgba(16,185,129,0.1); color: #059669; }
+.badge-signed .badge-dot { background: #10b981; }
+.badge-pending { background: rgba(245,158,11,0.1); color: #d97706; }
+.badge-pending .badge-dot { background: #f59e0b; }
+.badge-rejected { background: rgba(239,68,68,0.1); color: #dc2626; }
+.badge-rejected .badge-dot { background: #ef4444; }
+
+/* ===== DETAIL SCREEN ===== */
+.doc-preview-card {
+  background: white;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1.5px solid var(--border);
+  margin-bottom: 18px;
+}
+
+.doc-preview-img {
+  aspect-ratio: 3/4;
+  background: linear-gradient(160deg, #eef2ff, #dde5f8);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.preview-paper {
+  width: 80%;
+  height: 85%;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.preview-line { height: 8px; background: #e2e8f0; border-radius: 4px; }
+.preview-line.short { width: 60%; }
+.preview-line.title { background: #cbd5e1; height: 12px; width: 80%; margin-bottom: 8px; }
+
+.preview-sig {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid #e2e8f0;
+  font-family: 'Dancing Script', cursive;
+  font-size: 24px;
+  color: var(--primary);
+  opacity: 0.8;
+}
+
+.signed-badge {
+  position: absolute;
+  bottom: 12px; right: 12px;
+  background: rgba(255,255,255,0.95);
+  backdrop-filter: blur(8px);
+  border: 1.5px solid rgba(16,185,129,0.3);
+  border-radius: 10px;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #059669;
+}
+
+.preview-footer {
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--border);
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.info-card {
+  background: white;
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  border: 1.5px solid var(--border);
+}
+.info-card.full { grid-column: 1 / -1; }
+.info-label { font-size: 11px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+.info-value { font-size: 14px; font-weight: 700; }
+.info-value.green { color: #059669; }
+
+.signers-list { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
+.signer-item { display: flex; align-items: center; gap: 10px; }
+.signer-avatar {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700;
+  flex-shrink: 0;
+}
+.signer-name { font-size: 13px; font-weight: 600; }
+.signer-time { font-size: 11px; color: var(--text-muted); }
+
+.signers-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.signers-badge {
+  font-size: 10px; font-weight: 700;
+  background: rgba(15,79,214,0.1);
+  color: var(--primary);
+  padding: 3px 8px;
+  border-radius: 20px;
+}
+
+/* ===== TIMELINE ===== */
+.timeline { position: relative; padding-left: 28px; }
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 11px; top: 12px; bottom: 12px;
+  width: 2px;
+  background: linear-gradient(to bottom, var(--primary), var(--border));
+  border-radius: 2px;
+}
+.timeline-item { position: relative; margin-bottom: 20px; }
+.timeline-dot {
+  position: absolute;
+  left: -24px;
+  top: 4px;
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+  z-index: 1;
+}
+.timeline-dot.primary { background: var(--primary); color: white; }
+.timeline-dot.secondary { background: rgba(15,79,214,0.1); color: var(--primary); }
+.timeline-dot .material-symbols-outlined { font-size: 13px; }
+.timeline-text { font-size: 13px; font-weight: 600; }
+.timeline-time { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+/* ===== BOTTOM ACTIONS (FIXED) ===== */
+.action-bar {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: white;
+  border-top: 1px solid var(--border);
+  padding: 12px 16px;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom, 0));
+  display: flex;
+  gap: 10px;
+  z-index: 50;
+}
+
+/* ===== BUTTONS ===== */
+.btn {
+  height: 48px;
+  border-radius: var(--radius-sm);
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: var(--transition);
+}
+.btn .material-symbols-outlined { font-size: 20px; }
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  color: white;
+  box-shadow: 0 4px 16px rgba(15,79,214,0.3);
+}
+.btn-primary:hover { box-shadow: 0 6px 24px rgba(15,79,214,0.4); transform: translateY(-1px); }
+.btn-primary:active { transform: scale(0.97); }
+
+.btn-outline {
+  background: white;
+  color: var(--text-secondary);
+  border: 1.5px solid var(--border);
+}
+.btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+
+.btn-ghost {
+  background: var(--surface-2);
+  color: var(--text-secondary);
+}
+.btn-ghost:hover { background: var(--border); color: var(--text); }
+
+.btn-danger {
+  background: white;
+  color: #dc2626;
+  border: 1.5px solid #fca5a5;
+}
+
+.btn-icon-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 10px 0;
+  color: var(--text-secondary);
+  transition: var(--transition);
+  font-family: inherit;
+}
+.btn-icon-row:hover { color: var(--primary); }
+.btn-icon-row .icon-wrap {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  display: flex; align-items: center; justify-content: center;
+  transition: var(--transition);
+}
+.btn-icon-row:hover .icon-wrap { background: rgba(15,79,214,0.08); }
+.btn-icon-row .material-symbols-outlined { font-size: 22px; }
+.btn-icon-row span:last-child { font-size: 11px; font-weight: 600; }
+
+/* ===== SIGN METHOD SCREEN ===== */
+.method-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 26px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  line-height: 1.2;
+}
+.method-subtitle { font-size: 14px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 28px; }
+
+.method-option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  background: white;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: var(--transition);
+  margin-bottom: 12px;
+  position: relative;
+}
+.method-option:hover { border-color: var(--primary-light); box-shadow: var(--shadow); }
+.method-option.selected { border-color: var(--primary); background: rgba(15,79,214,0.02); }
+.method-option.selected .method-radio-dot { opacity: 1; }
+
+.method-icon {
+  width: 52px; height: 52px;
+  border-radius: 14px;
+  background: rgba(15,79,214,0.08);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--primary);
+  flex-shrink: 0;
+}
+.method-icon .material-symbols-outlined { font-size: 26px; }
+
+.method-texts { flex: 1; }
+.method-name { font-size: 15px; font-weight: 700; margin-bottom: 3px; }
+.method-desc { font-size: 12px; color: var(--text-secondary); }
+
+.method-radio {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  transition: var(--transition);
+  flex-shrink: 0;
+}
+.method-option.selected .method-radio { border-color: var(--primary); }
+.method-radio-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--primary);
+  opacity: 0;
+  transition: var(--transition);
+}
+
+/* ===== DRAW SIGNATURE SCREEN ===== */
+.canvas-wrapper {
+  flex: 1;
+  background: white;
+  border-radius: var(--radius);
+  border: 2px dashed var(--border);
+  position: relative;
+  overflow: hidden;
+  min-height: 280px;
+  margin-bottom: 20px;
+  transition: var(--transition);
+}
+.canvas-wrapper.has-drawing { border-style: solid; border-color: var(--primary); }
+
+.canvas-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  transition: var(--transition);
+}
+.canvas-placeholder .material-symbols-outlined { font-size: 48px; color: var(--border); margin-bottom: 8px; }
+.canvas-placeholder p { font-size: 13px; color: var(--text-muted); font-weight: 500; }
+
+#sigCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.color-picker {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+.color-dot {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 3px solid transparent;
+  outline: 3px solid transparent;
+  transition: var(--transition);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+.color-dot.selected {
+  outline-color: var(--primary);
+  outline-offset: 3px;
+  transform: scale(1.1);
+}
+
+.brush-sizes { display: flex; gap: 12px; align-items: center; justify-content: center; margin-bottom: 20px; }
+.brush-size-btn {
+  display: flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: white;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.brush-size-btn.selected { border-color: var(--primary); background: rgba(15,79,214,0.06); }
+.brush-size-btn .brush-dot { border-radius: 50%; background: var(--text); }
+
+/* ===== TYPE SIGNATURE ===== */
+.type-input-wrapper {
+  background: white;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 16px;
+  transition: var(--transition);
+  min-height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.type-input-wrapper:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15,79,214,0.08); }
+
+#typeInput {
+  width: 100%;
+  border: none;
+  outline: none;
+  font-size: 36px;
+  text-align: center;
+  background: transparent;
+  font-family: inherit;
+  color: var(--text);
+  caret-color: var(--primary);
+}
+
+.font-styles { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+.font-style-btn {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  background: white;
+  cursor: pointer;
+  font-size: 14px;
+  transition: var(--transition);
+  font-family: inherit;
+}
+.font-style-btn.selected { border-color: var(--primary); background: rgba(15,79,214,0.06); color: var(--primary); font-weight: 600; }
+.font-style-btn.cursive { font-family: 'Dancing Script', cursive; font-size: 16px; }
+.font-style-btn.bold { font-weight: 800; }
+.font-style-btn.thin { font-weight: 300; }
+
+/* ===== SIGN DOCUMENT SCREEN ===== */
+.pdf-viewer {
+  background: #374151;
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 16px;
+  position: relative;
+}
+
+.pdf-toolbar {
+  background: rgba(0,0,0,0.5);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: white;
+}
+.pdf-toolbar .material-symbols-outlined { font-size: 20px; }
+
+.pdf-page {
+  background: white;
+  margin: 12px;
+  border-radius: 8px;
+  padding: 24px;
+  min-height: 400px;
+  position: relative;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+}
+
+.pdf-content-line { height: 8px; background: #e2e8f0; border-radius: 4px; margin-bottom: 8px; }
+.pdf-content-line.wide { width: 100%; }
+.pdf-content-line.medium { width: 80%; }
+.pdf-content-line.short { width: 55%; }
+.pdf-content-title { height: 14px; background: #cbd5e1; border-radius: 4px; margin-bottom: 14px; width: 70%; }
+
+.sig-drop-zone {
+  margin-top: 24px;
+  border: 2px dashed #cbd5e1;
+  border-radius: 10px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.sig-drop-zone:hover { border-color: var(--primary); background: rgba(15,79,214,0.03); }
+.sig-drop-zone.has-sig { border-style: solid; border-color: var(--primary); background: rgba(15,79,214,0.03); }
+.sig-drop-zone .material-symbols-outlined { font-size: 28px; color: var(--text-muted); }
+.sig-drop-zone p { font-size: 12px; color: var(--text-muted); font-weight: 500; text-align: center; }
+
+.dropped-sig {
+  font-family: 'Dancing Script', cursive;
+  font-size: 32px;
+  color: var(--primary);
+  padding: 8px 0;
+}
+
+/* ===== UPLOAD SCREEN ===== */
+.upload-zone {
+  border: 2.5px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 48px 24px;
+  text-align: center;
+  background: white;
+  cursor: pointer;
+  transition: var(--transition);
+  margin-bottom: 20px;
+}
+.upload-zone:hover { border-color: var(--primary); background: rgba(15,79,214,0.02); }
+.upload-zone .material-symbols-outlined { font-size: 56px; color: var(--primary-light); margin-bottom: 12px; opacity: 0.5; }
+.upload-zone h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+.upload-zone p { font-size: 13px; color: var(--text-secondary); }
+
+.upload-formats {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+.format-tag {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+/* ===== TOAST ===== */
+.toast {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-20px);
+  background: var(--text);
+  color: white;
+  padding: 10px 20px;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 600;
+  z-index: 9999;
+  opacity: 0;
+  transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast .material-symbols-outlined { font-size: 16px; }
+
+/* ===== PROGRESS STEPS ===== */
+.progress-steps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  margin-bottom: 24px;
+}
+.step-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.step-circle {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  transition: var(--transition);
+}
+.step-circle.done { background: var(--primary); color: white; }
+.step-circle.active { background: var(--primary); color: white; box-shadow: 0 0 0 4px rgba(15,79,214,0.2); }
+.step-circle.inactive { background: var(--border); color: var(--text-muted); }
+.step-label { font-size: 10px; font-weight: 600; color: var(--text-muted); }
+.step-circle.active + .step-label,
+.step-circle.done + .step-label { color: var(--primary); }
+.step-line {
+  width: 48px; height: 2px;
+  background: var(--border);
+  margin-bottom: 20px;
+  transition: var(--transition);
+}
+.step-line.done { background: var(--primary); }
+
+/* ===== SUCCESS SCREEN ===== */
+.success-icon {
+  width: 100px; height: 100px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #10b981, #34d399);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 20px;
+  box-shadow: 0 8px 32px rgba(16,185,129,0.3);
+  animation: successPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes successPop {
+  from { transform: scale(0); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.success-icon .material-symbols-outlined { font-size: 50px; color: white; }
+.success-title { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; text-align: center; margin-bottom: 8px; }
+.success-sub { font-size: 14px; color: var(--text-secondary); text-align: center; line-height: 1.6; margin-bottom: 32px; }
+
+.success-doc-card {
+  background: white;
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  border: 1.5px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 28px;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 360px) {
+  .stats-count { font-size: 32px; }
+  .method-title { font-size: 22px; }
+}
+
+/* Smooth page indicator */
+.page-indicator {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 600;
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 20px 0;
+}
+
+.section-label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.section-label .material-symbols-outlined { font-size: 16px; color: var(--primary); }
+
+.floating-fab {
+  position: fixed;
+  bottom: 88px;
+  right: 20px;
+  z-index: 90;
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  border: none;
+  cursor: pointer;
+  color: white;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: var(--shadow-lg);
+  transition: var(--transition);
+}
+.floating-fab:hover { transform: scale(1.08); }
+.floating-fab .material-symbols-outlined { font-size: 28px; }
+
+/* ===== SETTINGS ===== */
+.settings-profile {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+  border-radius: var(--radius);
+  padding: 24px 20px;
+  color: white;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+}
+.settings-profile::after {
+  content: '';
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 160px; height: 160px;
+  background: rgba(255,255,255,0.07);
+  border-radius: 50%;
+}
+.profile-avatar {
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  border: 3px solid rgba(255,255,255,0.4);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px;
+  font-weight: 700;
+  flex-shrink: 0;
+  z-index: 1;
+}
+.profile-info { z-index: 1; }
+.profile-name { font-size: 18px; font-weight: 700; margin-bottom: 3px; }
+.profile-email { font-size: 12px; opacity: 0.8; margin-bottom: 8px; }
+.profile-edit-btn {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: rgba(255,255,255,0.2);
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 20px;
+  padding: 4px 12px;
+  color: white;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: var(--transition);
+}
+.profile-edit-btn:hover { background: rgba(255,255,255,0.3); }
+.profile-edit-btn .material-symbols-outlined { font-size: 13px; }
+
+.settings-section { margin-bottom: 24px; }
+.settings-section-title {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+  padding-left: 4px;
+}
+
+.settings-group {
+  background: white;
+  border-radius: var(--radius);
+  border: 1.5px solid var(--border);
+  overflow: hidden;
+}
+
+.settings-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 15px 16px;
+  cursor: pointer;
+  transition: var(--transition);
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+.settings-item:last-child { border-bottom: none; }
+.settings-item:hover { background: var(--surface-2); }
+.settings-item:active { background: rgba(15,79,214,0.04); }
+
+.settings-icon {
+  width: 40px; height: 40px;
+  border-radius: 11px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.settings-icon .material-symbols-outlined { font-size: 20px; }
+.si-blue { background: rgba(15,79,214,0.1); color: var(--primary); }
+.si-green { background: rgba(16,185,129,0.1); color: #059669; }
+.si-amber { background: rgba(245,158,11,0.1); color: #d97706; }
+.si-red { background: rgba(239,68,68,0.1); color: #dc2626; }
+.si-purple { background: rgba(124,58,237,0.1); color: #7c3aed; }
+.si-slate { background: rgba(100,116,139,0.1); color: #64748b; }
+.si-teal { background: rgba(20,184,166,0.1); color: #0d9488; }
+.si-orange { background: rgba(249,115,22,0.1); color: #ea580c; }
+
+.settings-texts { flex: 1; min-width: 0; }
+.settings-item-name { font-size: 14px; font-weight: 600; }
+.settings-item-desc { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+
+.settings-arrow { color: var(--text-muted); font-size: 18px; }
+.settings-badge {
+  font-size: 10px; font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+.badge-blue { background: rgba(15,79,214,0.1); color: var(--primary); }
+.badge-green { background: rgba(16,185,129,0.1); color: #059669; }
+.badge-red { background: rgba(239,68,68,0.1); color: #dc2626; }
+
+.toggle-switch {
+  width: 44px; height: 24px;
+  border-radius: 12px;
+  background: var(--border);
+  position: relative;
+  cursor: pointer;
+  transition: var(--transition);
+  border: none;
+  flex-shrink: 0;
+}
+.toggle-switch.on { background: var(--primary); }
+.toggle-switch::after {
+  content: '';
+  position: absolute;
+  top: 3px; left: 3px;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  transition: var(--transition);
+}
+.toggle-switch.on::after { left: 23px; }
+
+/* ===== STORAGE INFO CARD ===== */
+.storage-card {
+  background: white;
+  border-radius: var(--radius);
+  border: 1.5px solid var(--border);
+  padding: 18px;
+  margin-bottom: 20px;
+}
+.storage-bar-track {
+  height: 8px;
+  background: var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  margin: 12px 0 8px;
+}
+.storage-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--primary), var(--primary-light));
+  transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+}
+.storage-stats {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+/* ===== MODAL ===== */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  backdrop-filter: blur(4px);
+  z-index: 999;
+  align-items: flex-end;
+  justify-content: center;
+  animation: overlayIn 0.2s ease;
+}
+.modal-overlay.open { display: flex; }
+@keyframes overlayIn { from { opacity: 0; } to { opacity: 1; } }
+
+.modal-sheet {
+  background: white;
+  border-radius: 24px 24px 0 0;
+  width: 100%;
+  max-width: 480px;
+  padding: 0 0 32px;
+  animation: sheetUp 0.3s cubic-bezier(0.4,0,0.2,1);
+  max-height: 85dvh;
+  overflow-y: auto;
+}
+@keyframes sheetUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+.modal-handle {
+  width: 40px; height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  margin: 12px auto 20px;
+}
+.modal-title {
+  font-size: 18px;
+  font-weight: 800;
+  padding: 0 20px;
+  margin-bottom: 6px;
+}
+.modal-desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+  padding: 0 20px;
+  margin-bottom: 20px;
+  line-height: 1.6;
+}
+.modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 20px;
+}
+.modal-warning {
+  background: rgba(239,68,68,0.06);
+  border: 1.5px solid rgba(239,68,68,0.2);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 0 20px 16px;
+}
+.modal-warning .material-symbols-outlined { font-size: 18px; color: #dc2626; flex-shrink: 0; margin-top: 1px; }
+.modal-warning p { font-size: 12px; color: #7f1d1d; line-height: 1.5; }
+
+.backup-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.backup-item:hover { background: var(--surface-2); }
+.backup-item-icon {
+  width: 40px; height: 40px;
+  border-radius: 10px;
+  background: rgba(15,79,214,0.08);
+  color: var(--primary);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.backup-item-icon .material-symbols-outlined { font-size: 20px; }
+.backup-item-name { font-size: 13px; font-weight: 700; }
+.backup-item-meta { font-size: 11px; color: var(--text-muted); }
+.backup-item-size {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-left: auto;
+  padding-left: 8px;
+  flex-shrink: 0;
+}
+
+/* Progress bar modal */
+.progress-bar-wrap {
+  margin: 16px 20px;
+  background: var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  height: 10px;
+}
+.progress-bar-inner {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  border-radius: 8px;
+  width: 0%;
+  transition: width 0.3s ease;
+}
+
+/* ===== UPLOAD IMAGE SIGNATURE ===== */
+.upload-sig-zone {
+  border: 2.5px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 36px 20px;
+  text-align: center;
+  background: white;
+  cursor: pointer;
+  transition: var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+.upload-sig-zone:hover, .upload-sig-zone.dragover {
+  border-color: var(--primary);
+  background: rgba(15,79,214,0.03);
+  transform: scale(1.01);
+}
+.upload-sig-zone .upl-icon { font-size: 52px; color: var(--primary-light); opacity: 0.45; margin-bottom: 10px; }
+.upload-sig-zone h3 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+.upload-sig-zone p { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+
+.img-preview-box {
+  background: #f8fafc;
+  border-radius: var(--radius);
+  border: 1.5px solid var(--border);
+  overflow: hidden;
+  margin-bottom: 16px;
+  position: relative;
+}
+.img-preview-box canvas {
+  display: block;
+  width: 100%;
+  max-height: 260px;
+  object-fit: contain;
+}
+.img-preview-box .preview-badge {
+  position: absolute;
+  top: 10px; right: 10px;
+  background: rgba(15,79,214,0.9);
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+.checkered-bg {
+  background-image:
+    linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+    linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+    linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+  background-color: #f1f5f9;
+}
+
+.adjust-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.adjust-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  width: 80px;
+  flex-shrink: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.adjust-slider {
+  flex: 1;
+  -webkit-appearance: none;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border);
+  outline: none;
+  cursor: pointer;
+}
+.adjust-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: 0 2px 6px rgba(15,79,214,0.3);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.adjust-slider::-webkit-slider-thumb:hover { transform: scale(1.15); }
+.adjust-value {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  width: 36px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.tool-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.tool-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  background: white;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  transition: var(--transition);
+}
+.tool-btn:hover { border-color: var(--primary); color: var(--primary); background: rgba(15,79,214,0.04); }
+.tool-btn.active { border-color: var(--primary); color: var(--primary); background: rgba(15,79,214,0.08); }
+.tool-btn .material-symbols-outlined { font-size: 16px; }
+
+.tint-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.tint-btn {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  border: 2.5px solid transparent;
+  cursor: pointer;
+  transition: var(--transition);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+}
+.tint-btn.selected {
+  outline: 2.5px solid var(--primary);
+  outline-offset: 3px;
+  transform: scale(1.12);
+}
+
+.tab-strip {
+  display: flex;
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  padding: 3px;
+  margin-bottom: 16px;
+  gap: 2px;
+}
+.tab-strip-btn {
+  flex: 1;
+  padding: 7px 0;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.tab-strip-btn.active {
+  background: white;
+  color: var(--primary);
+  box-shadow: 0 1px 6px rgba(15,79,214,0.1);
+}
+
+.sig-gallery-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.sig-gallery-item {
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  cursor: pointer;
+  transition: var(--transition);
+  position: relative;
+  background: white;
+}
+.sig-gallery-item:hover { border-color: var(--primary); box-shadow: var(--shadow); }
+.sig-gallery-item.selected { border-color: var(--primary); }
+.sig-gallery-item img, .sig-gallery-item canvas {
+  width: 100%;
+  height: 80px;
+  object-fit: contain;
+  display: block;
+  padding: 8px;
+}
+.sig-gallery-item .gal-check {
+  position: absolute;
+  top: 6px; right: 6px;
+  width: 20px; height: 20px;
+  background: var(--primary);
+  border-radius: 50%;
+  display: none;
+  align-items: center; justify-content: center;
+  color: white;
+  font-size: 12px;
+}
+.sig-gallery-item.selected .gal-check { display: flex; }
+.sig-gallery-item .gal-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-muted);
+  padding: 4px 8px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-2);
+}
+.sig-gallery-item .gal-del {
+  position: absolute;
+  bottom: 24px; right: 4px;
+  width: 22px; height: 22px;
+  background: rgba(239,68,68,0.85);
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: white;
+  opacity: 0;
+  transition: var(--transition);
+}
+.sig-gallery-item:hover .gal-del { opacity: 1; }
+.sig-gallery-item .gal-del .material-symbols-outlined { font-size: 12px; }
+
+</style>
+</head>
+<body>
+
+<!-- ==================== TOAST ==================== -->
+<div class="toast" id="toast">
+  <span class="material-symbols-outlined" id="toastIcon">check_circle</span>
+  <span id="toastMsg">Thành công!</span>
+</div>
+
+<!-- ==================== SCREEN 1: DOCUMENT LIST ==================== -->
+<div class="screen active" id="screen-list">
+  <header class="app-header">
+    <div class="header-brand">
+      <div class="brand-logo">
+        <span class="material-symbols-outlined" style="font-size:20px">draw</span>
+      </div>
+      <span class="brand-name">KýSố</span>
+    </div>
+    <div style="display:flex;gap:4px">
+      <button class="icon-btn" title="Thông báo"><span class="material-symbols-outlined">notifications</span></button>
+      <button class="icon-btn" title="Hồ sơ"><span class="material-symbols-outlined">account_circle</span></button>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <!-- Stats Banner -->
+    <div class="stats-banner">
+      <p class="stats-title">Tài liệu của bạn</p>
+      <p class="stats-count">12</p>
+      <p class="stats-sub">tài liệu đã quản lý</p>
+      <div class="stats-chips">
+        <div class="stat-chip"><span class="dot" style="background:#4ade80"></span>8 Đã ký</div>
+        <div class="stat-chip"><span class="dot" style="background:#fbbf24"></span>3 Chờ ký</div>
+        <div class="stat-chip"><span class="dot" style="background:#f87171"></span>1 Từ chối</div>
+      </div>
+    </div>
+
+    <!-- Search -->
+    <div class="search-bar">
+      <span class="material-symbols-outlined">search</span>
+      <input type="text" placeholder="Tìm kiếm tài liệu..." id="searchInput" oninput="filterDocs()"/>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="filterTab('all', this)">Tất cả</button>
+      <button class="tab-btn" onclick="filterTab('signed', this)">Đã ký</button>
+      <button class="tab-btn" onclick="filterTab('pending', this)">Chờ ký</button>
+      <button class="tab-btn" onclick="filterTab('rejected', this)">Từ chối</button>
+    </div>
+
+    <!-- Doc List -->
+    <div class="doc-list" id="docList">
+      <!-- Rendered by JS -->
+    </div>
+  </main>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="showScreen('screen-list')">
+      <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1">folder</span>
+      <span>Tài liệu</span>
+    </button>
+    <button class="nav-item" onclick="goToSign()">
+      <span class="material-symbols-outlined">edit_square</span>
+      <span>Ký tên</span>
+    </button>
+    <button class="nav-fab" onclick="goToUpload()">
+      <span class="material-symbols-outlined">add</span>
+    </button>
+    <button class="nav-item" onclick="showScreen('screen-history'); buildHistory()">
+      <span class="material-symbols-outlined">history</span>
+      <span>Lịch sử</span>
+    </button>
+    <button class="nav-item" onclick="showScreen('screen-settings'); refreshSettings()">
+      <span class="material-symbols-outlined">settings</span>
+      <span>Cài đặt</span>
+    </button>
+  </nav>
+</div>
+
+<!-- ==================== SCREEN 2: DOCUMENT DETAIL ==================== -->
+<div class="screen" id="screen-detail">
+  <header class="app-header">
+    <div style="display:flex;align-items:center;gap:8px">
+      <button class="icon-btn" onclick="showScreen('screen-list')"><span class="material-symbols-outlined">arrow_back</span></button>
+      <div>
+        <div style="font-size:14px;font-weight:700;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="detailDocName">Chi tiết tài liệu</div>
+        <div style="font-size:10px;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:0.8px">Tài liệu đã ký</div>
+      </div>
+    </div>
+    <button class="icon-btn"><span class="material-symbols-outlined">more_vert</span></button>
+  </header>
+
+  <main class="main-content">
+    <!-- Preview -->
+    <div class="doc-preview-card">
+      <div class="doc-preview-img">
+        <div class="preview-paper">
+          <div class="preview-line title"></div>
+          <div class="preview-line wide"></div>
+          <div class="preview-line medium"></div>
+          <div class="preview-line wide"></div>
+          <div class="preview-line short"></div>
+          <div class="preview-line wide"></div>
+          <div class="preview-line medium"></div>
+          <div class="preview-line wide"></div>
+          <div class="preview-line short"></div>
+          <div class="preview-line wide"></div>
+          <div class="preview-sig" id="previewSig">Alexander Wright</div>
+        </div>
+        <div class="signed-badge">
+          <span class="material-symbols-outlined" style="font-size:16px;color:#10b981">verified</span>
+          <span>Đã chèn chữ ký</span>
+        </div>
+      </div>
+      <div class="preview-footer">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="material-symbols-outlined" style="color:var(--primary);font-size:20px">description</span>
+          <span style="font-size:13px;font-weight:600">Trang 1 / 12</span>
+        </div>
+        <button class="section-link" onclick="goToSign()">Xem toàn bộ →</button>
+      </div>
+    </div>
+
+    <!-- Info Grid -->
+    <div class="info-grid">
+      <div class="info-card">
+        <div class="info-label">Trạng thái</div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <div style="width:8px;height:8px;border-radius:50%;background:#10b981"></div>
+          <div class="info-value green">Hoàn tất</div>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="info-label">Dung lượng</div>
+        <div class="info-value">2.4 MB</div>
+      </div>
+      <div class="info-card full">
+        <div class="signers-header">
+          <div class="info-label" style="margin:0">Chi tiết ký kết</div>
+          <span class="signers-badge">2/2 Người ký</span>
+        </div>
+        <div class="signers-list">
+          <div class="signer-item">
+            <div class="signer-avatar" style="background:rgba(15,79,214,0.1);color:var(--primary)">NT</div>
+            <div>
+              <div class="signer-name">Nguyễn Văn Thuận</div>
+              <div class="signer-time">✓ Đã ký lúc 14:20 — 12/10/2023</div>
+            </div>
+          </div>
+          <div class="signer-item">
+            <div class="signer-avatar" style="background:#f1f5f9;color:#64748b">LH</div>
+            <div>
+              <div class="signer-name">Lê Thị Hoa</div>
+              <div class="signer-time">✓ Đã ký lúc 15:45 — 12/10/2023</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Timeline -->
+    <div class="section-label">
+      <span class="material-symbols-outlined">history</span>
+      Nhật ký hoạt động
+    </div>
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-dot primary"><span class="material-symbols-outlined">task_alt</span></div>
+        <div class="timeline-text">Tài liệu đã hoàn tất</div>
+        <div class="timeline-time">15:45, 12 Tháng 10, 2023</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot secondary"><span class="material-symbols-outlined">edit_square</span></div>
+        <div class="timeline-text">Lê Thị Hoa đã ký tài liệu</div>
+        <div class="timeline-time">15:40, 12 Tháng 10, 2023</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot secondary"><span class="material-symbols-outlined">mail</span></div>
+        <div class="timeline-text">Tài liệu đã gửi cho Lê Thị Hoa</div>
+        <div class="timeline-time">14:30, 12 Tháng 10, 2023</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot secondary"><span class="material-symbols-outlined">draw</span></div>
+        <div class="timeline-text">Nguyễn Văn Thuận đã ký tài liệu</div>
+        <div class="timeline-time">14:20, 12 Tháng 10, 2023</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot secondary"><span class="material-symbols-outlined">upload_file</span></div>
+        <div class="timeline-text">Tài liệu đã được tải lên bởi Nguyễn Văn Thuận</div>
+        <div class="timeline-time">14:05, 12 Tháng 10, 2023</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Action Bar -->
+  <div class="action-bar">
+    <button class="btn-icon-row" onclick="showToast('Đã chia sẻ tài liệu','share')">
+      <div class="icon-wrap"><span class="material-symbols-outlined">share</span></div>
+      <span>Chia sẻ</span>
+    </button>
+    <button class="btn-icon-row" onclick="showToast('Đã gửi email','mail')">
+      <div class="icon-wrap"><span class="material-symbols-outlined">mail</span></div>
+      <span>Email</span>
+    </button>
+    <button class="btn btn-primary" style="flex:2" onclick="showToast('Đang tải PDF...','download')">
+      <span class="material-symbols-outlined">download</span>
+      Tải PDF
+    </button>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 3: UPLOAD ==================== -->
+<div class="screen" id="screen-upload">
+  <header class="app-header">
+    <div style="display:flex;align-items:center;gap:8px">
+      <button class="icon-btn" onclick="showScreen('screen-list')"><span class="material-symbols-outlined">arrow_back</span></button>
+      <span style="font-size:16px;font-weight:700">Tải tài liệu lên</span>
+    </div>
+    <div></div>
+  </header>
+
+  <main class="main-content">
+    <div class="upload-zone" onclick="simulateUpload()">
+      <span class="material-symbols-outlined">cloud_upload</span>
+      <h3>Chọn tài liệu</h3>
+      <p>Kéo & thả hoặc nhấn để duyệt file</p>
+      <div class="upload-formats">
+        <span class="format-tag">PDF</span>
+        <span class="format-tag">DOCX</span>
+        <span class="format-tag">DOC</span>
+        <span class="format-tag">PNG</span>
+        <span class="format-tag">JPG</span>
+      </div>
+    </div>
+
+    <div class="section-label"><span class="material-symbols-outlined">history</span>Tải lên gần đây</div>
+    <div class="doc-list">
+      <div class="doc-card" onclick="openDetail('Employment_Agreement.pdf','Đã ký','pdf')">
+        <div class="doc-icon pdf"><span class="material-symbols-outlined">picture_as_pdf</span></div>
+        <div class="doc-info">
+          <div class="doc-name">Employment_Agreement.pdf</div>
+          <div class="doc-date">Tải lên 24 tháng 10, 2023 · 1.8 MB</div>
+          <div class="doc-badge badge-signed"><span class="badge-dot"></span>Đã ký</div>
+        </div>
+      </div>
+      <div class="doc-card" onclick="openDetail('NDA_TechCorp.pdf','Đã ký','pdf')">
+        <div class="doc-icon pdf"><span class="material-symbols-outlined">picture_as_pdf</span></div>
+        <div class="doc-info">
+          <div class="doc-name">NDA_TechCorp.pdf</div>
+          <div class="doc-date">Tải lên 20 tháng 10, 2023 · 0.9 MB</div>
+          <div class="doc-badge badge-signed"><span class="badge-dot"></span>Đã ký</div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ==================== SCREEN 4: SIGN METHOD ==================== -->
+<div class="screen" id="screen-method">
+  <header class="app-header">
+    <button class="icon-btn" onclick="showScreen('screen-list')"><span class="material-symbols-outlined">arrow_back</span></button>
+    <span style="font-size:16px;font-weight:700">Phương thức ký</span>
+    <div></div>
+  </header>
+
+  <main class="main-content" style="padding-top:28px">
+    <!-- Progress -->
+    <div class="progress-steps">
+      <div class="step-item">
+        <div class="step-circle done"><span class="material-symbols-outlined" style="font-size:15px">check</span></div>
+        <span class="step-label">Tài liệu</span>
+      </div>
+      <div class="step-line done"></div>
+      <div class="step-item">
+        <div class="step-circle active">2</div>
+        <span class="step-label">Phương thức</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="step-item">
+        <div class="step-circle inactive">3</div>
+        <span class="step-label">Ký tên</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="step-item">
+        <div class="step-circle inactive">4</div>
+        <span class="step-label">Hoàn tất</span>
+      </div>
+    </div>
+
+    <h2 class="method-title">Chọn cách ký của bạn</h2>
+    <p class="method-subtitle">Chọn phương thức thuận tiện nhất để tạo chữ ký số cho tài liệu này.</p>
+
+    <div class="method-option selected" onclick="selectMethod('draw', this)">
+      <div class="method-icon"><span class="material-symbols-outlined">gesture</span></div>
+      <div class="method-texts">
+        <div class="method-name">Vẽ chữ ký</div>
+        <div class="method-desc">Sử dụng ngón tay hoặc bút cảm ứng để ký trực tiếp</div>
+      </div>
+      <div class="method-radio"><div class="method-radio-dot"></div></div>
+    </div>
+
+    <div class="method-option" onclick="selectMethod('type', this)">
+      <div class="method-icon"><span class="material-symbols-outlined">text_fields</span></div>
+      <div class="method-texts">
+        <div class="method-name">Nhập chữ ký</div>
+        <div class="method-desc">Nhập tên của bạn và chọn phông chữ đẹp</div>
+      </div>
+      <div class="method-radio"><div class="method-radio-dot"></div></div>
+    </div>
+
+    <div class="method-option" onclick="selectMethod('upload', this)">
+      <div class="method-icon"><span class="material-symbols-outlined">cloud_upload</span></div>
+      <div class="method-texts">
+        <div class="method-name">Tải ảnh chữ ký</div>
+        <div class="method-desc">Dùng hình ảnh chữ ký viết tay đã có sẵn</div>
+      </div>
+      <div class="method-radio"><div class="method-radio-dot"></div></div>
+    </div>
+  </main>
+
+  <div style="padding:16px 16px 24px;background:white;border-top:1px solid var(--border)">
+    <button class="btn btn-primary" style="width:100%" onclick="proceedMethod()">
+      Tiếp tục <span class="material-symbols-outlined">arrow_forward</span>
+    </button>
+    <p style="text-align:center;font-size:11px;color:var(--text-muted);margin-top:12px;line-height:1.5">Bằng cách nhấn tiếp tục, bạn đồng ý sử dụng<br>chữ ký điện tử cho giao dịch này.</p>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 5: DRAW SIGNATURE ==================== -->
+<div class="screen" id="screen-draw">
+  <header class="app-header">
+    <button class="icon-btn" onclick="showScreen('screen-method')"><span class="material-symbols-outlined">arrow_back</span></button>
+    <span style="font-size:16px;font-weight:700">Vẽ chữ ký</span>
+    <button class="icon-btn" onclick="clearCanvas()"><span class="material-symbols-outlined">refresh</span></button>
+  </header>
+
+  <main class="main-content" style="display:flex;flex-direction:column">
+    <p style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;line-height:1.5">Ký tên của bạn trong khung bên dưới. Dùng ngón tay hoặc bút cảm ứng để vẽ.</p>
+
+    <div class="canvas-wrapper" id="canvasWrapper">
+      <div class="canvas-placeholder" id="canvasPlaceholder">
+        <span class="material-symbols-outlined">draw</span>
+        <p>Ký tên tại đây bằng ngón tay của bạn</p>
+      </div>
+      <canvas id="sigCanvas"></canvas>
+    </div>
+
+    <!-- Color picker -->
+    <div style="text-align:center;margin-bottom:6px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--text-muted)">Màu mực</div>
+    <div class="color-picker">
+      <div class="color-dot selected" style="background:#0d1b3e" onclick="setColor('#0d1b3e', this)" title="Đen"></div>
+      <div class="color-dot" style="background:#0f4fd6" onclick="setColor('#0f4fd6', this)" title="Xanh dương"></div>
+      <div class="color-dot" style="background:#dc2626" onclick="setColor('#dc2626', this)" title="Đỏ"></div>
+      <div class="color-dot" style="background:#7c3aed" onclick="setColor('#7c3aed', this)" title="Tím"></div>
+      <div class="color-dot" style="background:#059669" onclick="setColor('#059669', this)" title="Xanh lá"></div>
+    </div>
+
+    <!-- Brush size -->
+    <div style="text-align:center;margin-bottom:8px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--text-muted)">Độ dày</div>
+    <div class="brush-sizes">
+      <button class="brush-size-btn" onclick="setBrush(1.5, this)"><div class="brush-dot" style="width:3px;height:3px"></div></button>
+      <button class="brush-size-btn selected" onclick="setBrush(3, this)"><div class="brush-dot" style="width:6px;height:6px"></div></button>
+      <button class="brush-size-btn" onclick="setBrush(5, this)"><div class="brush-dot" style="width:10px;height:10px"></div></button>
+      <button class="brush-size-btn" onclick="setBrush(8, this)"><div class="brush-dot" style="width:15px;height:15px"></div></button>
+    </div>
+
+    <!-- Undo / Clear -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto">
+      <button class="btn btn-outline" onclick="undoCanvas()">
+        <span class="material-symbols-outlined">undo</span> Hoàn tác
+      </button>
+      <button class="btn btn-outline" onclick="clearCanvas()">
+        <span class="material-symbols-outlined">delete</span> Xóa tất cả
+      </button>
+    </div>
+  </main>
+
+  <div style="padding:16px 16px 24px;background:white;border-top:1px solid var(--border)">
+    <button class="btn btn-primary" style="width:100%" onclick="saveDrawSignature()">
+      <span class="material-symbols-outlined">save</span> Lưu chữ ký
+    </button>
+    <p style="text-align:center;font-size:11px;color:var(--text-muted);margin-top:10px">Chữ ký điện tử có giá trị pháp lý tương đương với chữ ký tay</p>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 6: TYPE SIGNATURE ==================== -->
+<div class="screen" id="screen-type">
+  <header class="app-header">
+    <button class="icon-btn" onclick="showScreen('screen-method')"><span class="material-symbols-outlined">arrow_back</span></button>
+    <span style="font-size:16px;font-weight:700">Nhập chữ ký</span>
+    <div></div>
+  </header>
+
+  <main class="main-content">
+    <p style="font-size:13px;color:var(--text-secondary);margin-bottom:16px">Nhập tên của bạn và chọn kiểu chữ để tạo chữ ký điện tử.</p>
+
+    <div class="type-input-wrapper">
+      <input id="typeInput" type="text" placeholder="Nhập tên của bạn..." oninput="updateTypedSig()" />
+    </div>
+
+    <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--text-muted);margin-bottom:10px">Chọn kiểu chữ</div>
+    <div class="font-styles" id="fontStyleBtns">
+      <button class="font-style-btn selected cursive" onclick="setFontStyle('cursive', this)" style="font-family:'Dancing Script',cursive">Chữ viết tay</button>
+      <button class="font-style-btn bold" onclick="setFontStyle('bold', this)" style="font-family:'Playfair Display',serif;font-weight:700">Chữ in đậm</button>
+      <button class="font-style-btn thin" onclick="setFontStyle('thin', this)" style="font-weight:300">Chữ mảnh</button>
+      <button class="font-style-btn" onclick="setFontStyle('normal', this)">Bình thường</button>
+    </div>
+
+    <div class="divider"></div>
+
+    <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--text-muted);margin-bottom:10px">Xem trước</div>
+    <div style="background:white;border:1.5px solid var(--border);border-radius:var(--radius);padding:24px;text-align:center;min-height:80px;display:flex;align-items:center;justify-content:center">
+      <div id="typedSigPreview" style="font-family:'Dancing Script',cursive;font-size:34px;color:var(--primary)">Tên của bạn</div>
+    </div>
+  </main>
+
+  <div style="padding:16px 16px 24px;background:white;border-top:1px solid var(--border)">
+    <button class="btn btn-primary" style="width:100%" onclick="saveTypedSignature()">
+      <span class="material-symbols-outlined">check_circle</span> Xác nhận chữ ký
+    </button>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 6b: UPLOAD IMAGE SIGNATURE ==================== -->
+<div class="screen" id="screen-upload-sig">
+  <header class="app-header">
+    <button class="icon-btn" onclick="showScreen('screen-method')"><span class="material-symbols-outlined">arrow_back</span></button>
+    <span style="font-size:16px;font-weight:700">Tải ảnh chữ ký</span>
+    <button class="icon-btn" onclick="showToast('PNG/JPG/WEBP. Nền trắng sẽ tự động xóa','info')">
+      <span class="material-symbols-outlined">help_outline</span>
+    </button>
+  </header>
+
+  <main class="main-content" style="display:flex;flex-direction:column;gap:0;padding-bottom:120px">
+    <!-- Tab strip -->
+    <div class="tab-strip">
+      <button class="tab-strip-btn active" id="tabUpload" onclick="switchSigTab('upload')">
+        <span style="display:flex;align-items:center;justify-content:center;gap:4px">
+          <span class="material-symbols-outlined" style="font-size:15px">upload</span> Tải lên
+        </span>
+      </button>
+      <button class="tab-strip-btn" id="tabGallery" onclick="switchSigTab('gallery')">
+        <span style="display:flex;align-items:center;justify-content:center;gap:4px">
+          <span class="material-symbols-outlined" style="font-size:15px">photo_library</span> Thư viện (<span id="galleryCount">0</span>)
+        </span>
+      </button>
+    </div>
+
+    <!-- ===== TAB UPLOAD ===== -->
+    <div id="uploadTab">
+      <div class="upload-sig-zone" id="sigDropZoneUpload"
+        onclick="document.getElementById('sigImageInput').click()"
+        ondragover="event.preventDefault();this.classList.add('dragover')"
+        ondragleave="this.classList.remove('dragover')"
+        ondrop="handleSigDrop(event)">
+        <div class="upl-icon"><span class="material-symbols-outlined">draw</span></div>
+        <h3>Chọn ảnh chữ ký</h3>
+        <p>Nhấn để duyệt hoặc kéo & thả ảnh vào đây<br>Hỗ trợ: PNG, JPG, WEBP</p>
+        <div style="display:flex;gap:8px;justify-content:center;margin-top:14px">
+          <span class="format-tag">PNG</span><span class="format-tag">JPG</span><span class="format-tag">WEBP</span>
+        </div>
+      </div>
+      <input type="file" id="sigImageInput" accept="image/*" style="display:none" onchange="loadSigImage(event)"/>
+
+      <!-- Editor panel -->
+      <div id="sigEditor" style="display:none">
+        <div class="img-preview-box checkered-bg" style="margin-bottom:14px">
+          <canvas id="sigEditCanvas" style="width:100%;max-height:220px;display:block"></canvas>
+          <div style="position:absolute;top:10px;right:10px;background:rgba(15,79,214,0.85);color:white;font-size:10px;font-weight:700;padding:4px 10px;border-radius:20px">Xem trước</div>
+        </div>
+
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--text-muted);margin-bottom:8px">Công cụ xử lý ảnh</div>
+        <div class="tool-row">
+          <button class="tool-btn active" id="btnRemoveBg" onclick="toggleRemoveBg(this)">
+            <span class="material-symbols-outlined">auto_fix_high</span> Xóa nền
+          </button>
+          <button class="tool-btn" id="btnInvert" onclick="toggleInvert(this)">
+            <span class="material-symbols-outlined">invert_colors</span> Đảo màu
+          </button>
+          <button class="tool-btn" onclick="rotateSig()">
+            <span class="material-symbols-outlined">rotate_right</span> Xoay
+          </button>
+          <button class="tool-btn" onclick="resetSigEdit()">
+            <span class="material-symbols-outlined">restart_alt</span> Đặt lại
+          </button>
+        </div>
+
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--text-muted);margin-bottom:8px">Màu chữ ký</div>
+        <div class="tint-row" style="margin-bottom:18px">
+          <div class="tint-btn selected" style="background:#0d1b3e" onclick="setTint('#0d1b3e',this)"></div>
+          <div class="tint-btn" style="background:#0f4fd6" onclick="setTint('#0f4fd6',this)"></div>
+          <div class="tint-btn" style="background:#dc2626" onclick="setTint('#dc2626',this)"></div>
+          <div class="tint-btn" style="background:#7c3aed" onclick="setTint('#7c3aed',this)"></div>
+          <div class="tint-btn" style="background:#059669" onclick="setTint('#059669',this)"></div>
+          <div class="tint-btn" style="background:#0d9488" onclick="setTint('#0d9488',this)"></div>
+          <div class="tint-btn" style="background:#ea580c" onclick="setTint('#ea580c',this)"></div>
+        </div>
+
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--text-muted);margin-bottom:10px">Điều chỉnh</div>
+        <div class="adjust-row">
+          <span class="adjust-label">Ngưỡng nền</span>
+          <input type="range" class="adjust-slider" id="sliderThreshold" min="0" max="255" value="200" oninput="onAdjust()"/>
+          <span class="adjust-value" id="valThreshold">200</span>
+        </div>
+        <div class="adjust-row">
+          <span class="adjust-label">Tương phản</span>
+          <input type="range" class="adjust-slider" id="sliderContrast" min="-100" max="100" value="0" oninput="onAdjust()"/>
+          <span class="adjust-value" id="valContrast">0</span>
+        </div>
+        <div class="adjust-row">
+          <span class="adjust-label">Độ sáng</span>
+          <input type="range" class="adjust-slider" id="sliderBrightness" min="-100" max="100" value="0" oninput="onAdjust()"/>
+          <span class="adjust-value" id="valBrightness">0</span>
+        </div>
+        <div class="adjust-row">
+          <span class="adjust-label">Kích cỡ</span>
+          <input type="range" class="adjust-slider" id="sliderScale" min="30" max="200" value="100" oninput="onAdjust()"/>
+          <span class="adjust-value" id="valScale">100%</span>
+        </div>
+
+        <button class="btn btn-outline" style="width:100%;margin-top:6px;margin-bottom:4px" onclick="document.getElementById('sigImageInput').click()">
+          <span class="material-symbols-outlined">swap_horiz</span> Đổi ảnh khác
+        </button>
+      </div>
+    </div>
+
+    <!-- ===== TAB GALLERY ===== -->
+    <div id="galleryTab" style="display:none">
+      <div id="sigGalleryEmpty" style="text-align:center;padding:40px 20px;color:var(--text-muted)">
+        <span class="material-symbols-outlined" style="font-size:52px;opacity:0.25">photo_library</span>
+        <p style="font-size:14px;font-weight:600;margin-top:10px">Thư viện trống</p>
+        <p style="font-size:12px;margin-top:4px;line-height:1.5">Tải lên và lưu chữ ký để dùng lại nhanh hơn trong tương lai</p>
+      </div>
+      <div class="sig-gallery-grid" id="sigGalleryGrid" style="display:none"></div>
+      <button class="btn btn-outline" style="width:100%;margin-top:8px" onclick="switchSigTab('upload')">
+        <span class="material-symbols-outlined">add_photo_alternate</span> Tải thêm chữ ký
+      </button>
+    </div>
+  </main>
+
+  <div style="position:fixed;bottom:0;left:0;right:0;padding:14px 16px 28px;background:white;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:10px;z-index:50">
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-outline" style="flex:1" id="btnSaveToGallery" onclick="saveToGallery()">
+        <span class="material-symbols-outlined">bookmark_add</span> Lưu thư viện
+      </button>
+      <button class="btn btn-primary" style="flex:2" id="btnUseSig" onclick="useUploadedSignature()">
+        <span class="material-symbols-outlined">check_circle</span> Dùng chữ ký này
+      </button>
+    </div>
+    <p style="text-align:center;font-size:11px;color:var(--text-muted)">Chữ ký điện tử có giá trị pháp lý tương đương chữ ký tay</p>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 7: SIGN DOCUMENT ==================== -->
+<div class="screen" id="screen-sign">
+  <header class="app-header">
+    <div style="display:flex;align-items:center;gap:8px">
+      <button class="icon-btn" onclick="showScreen('screen-list')"><span class="material-symbols-outlined">close</span></button>
+      <div>
+        <div style="font-size:14px;font-weight:700">Hop_dong_lao_dong.pdf</div>
+        <div style="font-size:11px;color:var(--text-muted)">Trang 4 trên 12</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:4px">
+      <button class="icon-btn" onclick="showToast('Đã hoàn tác','undo')"><span class="material-symbols-outlined">undo</span></button>
+      <button class="icon-btn"><span class="material-symbols-outlined">more_vert</span></button>
+    </div>
+  </header>
+
+  <main class="main-content" style="padding-bottom:100px">
+    <!-- PDF Viewer -->
+    <div class="pdf-viewer">
+      <div class="pdf-toolbar">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="material-symbols-outlined">picture_as_pdf</span>
+          <span style="font-size:13px;font-weight:600">Hop_dong_lao_dong.pdf</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <button class="icon-btn" style="color:rgba(255,255,255,0.7);" onclick="showToast('Thu nhỏ','zoom_out')"><span class="material-symbols-outlined">zoom_out</span></button>
+          <span style="font-size:12px;font-weight:700">100%</span>
+          <button class="icon-btn" style="color:rgba(255,255,255,0.7);" onclick="showToast('Phóng to','zoom_in')"><span class="material-symbols-outlined">zoom_in</span></button>
+        </div>
+      </div>
+
+      <div class="pdf-page">
+        <div class="pdf-content-title"></div>
+        <div class="pdf-content-line wide"></div>
+        <div class="pdf-content-line medium"></div>
+        <div class="pdf-content-line wide"></div>
+        <div class="pdf-content-line short"></div>
+        <div class="pdf-content-line wide"></div>
+        <div class="pdf-content-line medium"></div>
+        <div style="height:12px"></div>
+        <div class="pdf-content-line wide"></div>
+        <div class="pdf-content-line medium"></div>
+        <div class="pdf-content-line short"></div>
+
+        <!-- Drop zone for signature -->
+        <div class="sig-drop-zone" id="sigDropZone" onclick="insertSignature()">
+          <span class="material-symbols-outlined">add_circle_outline</span>
+          <p>Nhấn để đặt chữ ký tại đây<br><span style="font-size:10px">Vị trí ký — Nhân viên</span></p>
+        </div>
+      </div>
+    </div>
+
+    <div style="background:rgba(15,79,214,0.05);border:1px solid rgba(15,79,214,0.15);border-radius:var(--radius-sm);padding:12px 14px;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--text-secondary)">
+      <span class="material-symbols-outlined" style="font-size:18px;color:var(--primary)">info</span>
+      Nhấn vào vùng ký để đặt chữ ký của bạn vào tài liệu.
+    </div>
+  </main>
+
+  <div class="action-bar" style="flex-direction:column;gap:8px;padding-bottom:24px">
+    <div style="display:flex;gap:10px;width:100%">
+      <button class="btn btn-outline" style="flex:1" onclick="showScreen('screen-method')">Thay đổi chữ ký</button>
+      <button class="btn btn-primary" style="flex:2" onclick="completeSigning()">
+        <span class="material-symbols-outlined">check_circle</span> Hoàn tất ký
+      </button>
+    </div>
+    <button class="btn btn-danger" style="width:100%;height:40px;font-size:13px" onclick="showScreen('screen-list')">Hủy bỏ</button>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 8: SUCCESS ==================== -->
+<div class="screen" id="screen-success">
+  <header class="app-header">
+    <div></div>
+    <span class="brand-name">KýSố</span>
+    <div></div>
+  </header>
+
+  <main class="main-content" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:calc(100dvh - 60px - 120px)">
+    <div class="success-icon">
+      <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1">verified</span>
+    </div>
+    <h2 class="success-title">Ký thành công!</h2>
+    <p class="success-sub">Tài liệu của bạn đã được ký điện tử và có giá trị pháp lý. Tất cả các bên đã được thông báo.</p>
+
+    <div class="success-doc-card" style="width:100%">
+      <div class="doc-icon pdf"><span class="material-symbols-outlined">picture_as_pdf</span></div>
+      <div class="doc-info">
+        <div class="doc-name">Hop_dong_lao_dong.pdf</div>
+        <div class="doc-date">Ký lúc <span id="signedTime"></span></div>
+        <div class="doc-badge badge-signed"><span class="badge-dot"></span>Đã ký</div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;margin-bottom:20px">
+      <button class="btn btn-outline" style="flex:1" onclick="showToast('Đang tải PDF...','download')">
+        <span class="material-symbols-outlined">download</span> Tải PDF
+      </button>
+      <button class="btn btn-outline" style="flex:1" onclick="showToast('Đã chia sẻ','share')">
+        <span class="material-symbols-outlined">share</span> Chia sẻ
+      </button>
+    </div>
+
+    <button class="btn btn-primary" style="width:100%" onclick="showScreen('screen-list')">
+      <span class="material-symbols-outlined">folder_open</span> Về trang quản lý
+    </button>
+  </main>
+</div>
+
+<!-- ==================== SCREEN 9: SETTINGS ==================== -->
+<div class="screen" id="screen-settings">
+  <header class="app-header">
+    <div class="header-brand">
+      <div class="brand-logo"><span class="material-symbols-outlined" style="font-size:20px">draw</span></div>
+      <span class="brand-name">KýSố</span>
+    </div>
+    <button class="icon-btn" onclick="showToast('Thông tin ứng dụng','info')"><span class="material-symbols-outlined">info</span></button>
+  </header>
+
+  <main class="main-content">
+    <!-- Profile -->
+    <div class="settings-profile">
+      <div class="profile-avatar" id="settingsAvatar">NT</div>
+      <div class="profile-info">
+        <div class="profile-name" id="settingsName">Nguyễn Văn Thuận</div>
+        <div class="profile-email" id="settingsEmail">nguyen.thuan@example.com</div>
+        <button class="profile-edit-btn" onclick="openModal('modal-profile')">
+          <span class="material-symbols-outlined">edit</span> Chỉnh sửa hồ sơ
+        </button>
+      </div>
+    </div>
+
+    <!-- Storage info -->
+    <div class="storage-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+        <div style="font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px">
+          <span class="material-symbols-outlined" style="font-size:18px;color:var(--primary)">storage</span>
+          Bộ nhớ cục bộ
+        </div>
+        <div id="storagePercent" style="font-size:12px;font-weight:700;color:var(--primary)">0%</div>
+      </div>
+      <div class="storage-bar-track"><div class="storage-bar-fill" id="storageFill" style="width:0%"></div></div>
+      <div class="storage-stats">
+        <span id="storageUsed">0 KB đã dùng</span>
+        <span>~5 MB tối đa</span>
+      </div>
+      <div style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center">
+        <div style="background:var(--surface-2);border-radius:8px;padding:8px">
+          <div style="font-size:16px;font-weight:800;color:var(--primary)" id="statDocCount">0</div>
+          <div style="font-size:10px;color:var(--text-muted);font-weight:600">Tài liệu</div>
+        </div>
+        <div style="background:var(--surface-2);border-radius:8px;padding:8px">
+          <div style="font-size:16px;font-weight:800;color:#059669" id="statSignedCount">0</div>
+          <div style="font-size:10px;color:var(--text-muted);font-weight:600">Đã ký</div>
+        </div>
+        <div style="background:var(--surface-2);border-radius:8px;padding:8px">
+          <div style="font-size:16px;font-weight:800;color:#d97706" id="statBackupCount">0</div>
+          <div style="font-size:10px;color:var(--text-muted);font-weight:600">Bản sao lưu</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Data Management -->
+    <div class="settings-section">
+      <div class="settings-section-title">Quản lý dữ liệu</div>
+      <div class="settings-group">
+        <div class="settings-item" onclick="openModal('modal-backup')">
+          <div class="settings-icon si-green"><span class="material-symbols-outlined">backup</span></div>
+          <div class="settings-texts">
+            <div class="settings-item-name">Sao lưu dữ liệu</div>
+            <div class="settings-item-desc" id="lastBackupDesc">Chưa có bản sao lưu</div>
+          </div>
+          <span class="settings-badge badge-green" id="backupCountBadge">0 bản</span>
+          <span class="material-symbols-outlined settings-arrow">chevron_right</span>
+        </div>
+        <div class="settings-item" onclick="openModal('modal-restore')">
+          <div class="settings-icon si-blue"><span class="material-symbols-outlined">restore</span></div>
+          <div class="settings-texts">
+            <div class="settings-item-name">Phục hồi dữ liệu</div>
+            <div class="settings-item-desc">Khôi phục từ bản sao lưu đã tạo</div>
+          </div>
+          <span class="material-symbols-outlined settings-arrow">chevron_right</span>
+        </div>
+        <div class="settings-item" onclick="exportBackup()">
+          <div class="settings-icon si-purple"><span class="material-symbols-outlined">download</span></div>
+          <div class="settings-texts">
+            <div class="settings-item-name">Xuất dữ liệu ra file</div>
+            <div class="settings-item-desc">Tải về file .json để lưu ngoài máy</div>
+          </div>
+          <span class="material-symbols-outlined settings-arrow">chevron_right</span>
+        </div>
+        <div class="settings-item" onclick="document.getElementById('importFileInput').click()">
+          <div class="settings-icon si-teal"><span class="material-symbols-outlined">upload</span></div>
+          <div class="settings-texts">
+            <div class="settings-item-name">Nhập dữ liệu từ file</div>
+            <div class="settings-item-desc">Khôi phục từ file .json đã xuất trước đó</div>
+          </div>
+          <span class="material-symbols-outlined settings-arrow">chevron_right</span>
+        </div>
+        <input type="file" id="importFileInput" accept=".json" style="display:none" onchange="importBackup(event)"/>
+      </div>
+    </div>
+
+    <!-- Preferences -->
+    <div class="settings-section">
+      <div class="settings-section-title">Tùy chọn</div>
+      <div class="settings-group">
+        <div class="settings-item">
+          <div class="settings-icon si-amber"><span class="material-symbols-outlined">dark_mode</span></div>
+          <div class="settings-texts">
+            <div class="settings-item-name">Giao diện tối</div>
+            <div class="settings-item-desc">Chuyển sang dark mode</div>
+          </div>
+          <button class="toggle-switch" id="darkModeToggle" onclick="toggleDarkMode(this)"></button>
+        </div>
+        <div class="settings-item">
+          <div class="settings-icon si-blue"><span class="material-symbols-outlined">notifications</span></div>
+          <div class="settings-texts">
+            <div class="settings-item-name">Thông báo</div>
+            <div class="settings-item-desc">Nhận thông báo khi có tài liệu cần ký</div>
+          </div>
+          <button class="toggle-switch on" id="notiToggle" onclick="toggleSetting('notiToggle', 'notifications')"></button>
+        </div>
+        <div class="settings-item">
+          <div class="settings-icon si-green"><span class="material-symbols-outlined">lock</span></div>
+          <div class="settings-texts">
+            <div class="settings-item-name">Xác thực sinh trắc học</div>
+            <div class="settings-item-desc">Dùng vân tay / nhận diện khuôn mặt</div>
+          </div>
+          <button class="toggle-switch" id="bioToggle" onclick="toggleSetting('bioToggle', 'biometric')"></button>
+        </div>
+        <div class="settings-item">
+          <div class="settings-icon si-slate"><span class="material-symbols-outlined">save</span></div>
+          <div class="settings-texts">
+            <div class="settings-item-name">Tự động lưu</div>
+            <div class="settings-item-desc">Tự động lưu thay đổi khi ký</div>
+          </div>
+          <button class="toggle-switch on" id="autoSaveToggle" onclick="toggleSetting('autoSaveToggle', 'autoSave')"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Danger zone -->
+    <div class="settings-section">
+      <div class="settings-section-title">Vùng nguy hiểm</div>
+      <div class="settings-group">
+        <div class="settings-item" onclick="openModal('modal-clear-docs')">
+          <div class="settings-icon si-orange"><span class="material-symbols-outlined">folder_delete</span></div>
+          <div class="settings-texts">
+            <div class="settings-item-name">Xóa tất cả tài liệu</div>
+            <div class="settings-item-desc">Xóa toàn bộ danh sách tài liệu đã lưu</div>
+          </div>
+          <span class="material-symbols-outlined settings-arrow">chevron_right</span>
+        </div>
+        <div class="settings-item" onclick="openModal('modal-clear-sig')">
+          <div class="settings-icon si-red"><span class="material-symbols-outlined">ink_eraser</span></div>
+          <div class="settings-texts">
+            <div class="settings-item-name">Xóa chữ ký đã lưu</div>
+            <div class="settings-item-desc">Xóa chữ ký mặc định của bạn</div>
+          </div>
+          <span class="material-symbols-outlined settings-arrow">chevron_right</span>
+        </div>
+        <div class="settings-item" onclick="openModal('modal-clear-all')">
+          <div class="settings-icon si-red"><span class="material-symbols-outlined">delete_forever</span></div>
+          <div class="settings-texts">
+            <div class="settings-item-name" style="color:#dc2626">Xóa toàn bộ dữ liệu</div>
+            <div class="settings-item-desc">Xóa tất cả dữ liệu cục bộ không thể khôi phục</div>
+          </div>
+          <span class="material-symbols-outlined settings-arrow" style="color:#dc2626">chevron_right</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- About -->
+    <div class="settings-section">
+      <div class="settings-section-title">Thông tin</div>
+      <div class="settings-group">
+        <div class="settings-item">
+          <div class="settings-icon si-slate"><span class="material-symbols-outlined">info</span></div>
+          <div class="settings-texts">
+            <div class="settings-item-name">Phiên bản ứng dụng</div>
+            <div class="settings-item-desc">KýSố v2.0.0</div>
+          </div>
+          <span class="settings-badge badge-blue">Mới nhất</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <button class="nav-item" onclick="showScreen('screen-list'); setActiveNav(0)">
+      <span class="material-symbols-outlined">folder</span><span>Tài liệu</span>
+    </button>
+    <button class="nav-item" onclick="goToSign()">
+      <span class="material-symbols-outlined">edit_square</span><span>Ký tên</span>
+    </button>
+    <button class="nav-fab" onclick="goToUpload()">
+      <span class="material-symbols-outlined">add</span>
+    </button>
+    <button class="nav-item" onclick="showScreen('screen-history'); buildHistory()">
+      <span class="material-symbols-outlined">history</span><span>Lịch sử</span>
+    </button>
+    <button class="nav-item active">
+      <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1">settings</span><span>Cài đặt</span>
+    </button>
+  </nav>
+</div>
+
+<!-- ==================== SCREEN 10: HISTORY ==================== -->
+<div class="screen" id="screen-history">
+  <header class="app-header">
+    <div class="header-brand">
+      <div class="brand-logo"><span class="material-symbols-outlined" style="font-size:20px">draw</span></div>
+      <span class="brand-name">KýSố</span>
+    </div>
+    <button class="icon-btn" onclick="showToast('Lọc lịch sử','filter_list')"><span class="material-symbols-outlined">filter_list</span></button>
+  </header>
+
+  <main class="main-content">
+    <div style="margin-bottom:18px">
+      <div style="font-size:20px;font-weight:800;margin-bottom:4px">Lịch sử hoạt động</div>
+      <div style="font-size:13px;color:var(--text-secondary)">Toàn bộ hoạt động được lưu cục bộ trên thiết bị</div>
+    </div>
+    <div id="historyList">
+      <div style="text-align:center;padding:40px;color:var(--text-muted)">
+        <span class="material-symbols-outlined" style="font-size:48px;opacity:0.3">history</span>
+        <p style="margin-top:8px;font-size:14px">Chưa có lịch sử</p>
+      </div>
+    </div>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-item" onclick="showScreen('screen-list'); setActiveNav(0)">
+      <span class="material-symbols-outlined">folder</span><span>Tài liệu</span>
+    </button>
+    <button class="nav-item" onclick="goToSign()">
+      <span class="material-symbols-outlined">edit_square</span><span>Ký tên</span>
+    </button>
+    <button class="nav-fab" onclick="goToUpload()">
+      <span class="material-symbols-outlined">add</span>
+    </button>
+    <button class="nav-item active">
+      <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1">history</span><span>Lịch sử</span>
+    </button>
+    <button class="nav-item" onclick="showScreen('screen-settings'); refreshSettings()">
+      <span class="material-symbols-outlined">settings</span><span>Cài đặt</span>
+    </button>
+  </nav>
+</div>
+
+<!-- ==================== MODALS ==================== -->
+
+<!-- Modal: Backup -->
+<div class="modal-overlay" id="modal-backup">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Sao lưu dữ liệu</div>
+    <div class="modal-desc">Tạo bản sao lưu mới hoặc xem các bản sao lưu đã có. Dữ liệu được lưu cục bộ trên thiết bị của bạn.</div>
+    <div id="backupList" style="margin-bottom:16px">
+      <!-- rendered by JS -->
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="createBackup()">
+        <span class="material-symbols-outlined">add_circle</span> Tạo bản sao lưu mới
+      </button>
+      <button class="btn btn-outline" onclick="closeModal('modal-backup')">Đóng</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Restore -->
+<div class="modal-overlay" id="modal-restore">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Phục hồi dữ liệu</div>
+    <div class="modal-desc">Chọn bản sao lưu để phục hồi. Dữ liệu hiện tại sẽ được thay thế.</div>
+    <div id="restoreList" style="margin-bottom:16px">
+      <!-- rendered by JS -->
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-restore')">Đóng</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Clear Docs -->
+<div class="modal-overlay" id="modal-clear-docs">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Xóa tất cả tài liệu?</div>
+    <div class="modal-desc">Thao tác này sẽ xóa toàn bộ danh sách tài liệu. Lịch sử và chữ ký vẫn được giữ lại.</div>
+    <div class="modal-warning">
+      <span class="material-symbols-outlined">warning</span>
+      <p>Không thể hoàn tác. Hãy tạo bản sao lưu trước nếu bạn muốn giữ lại dữ liệu.</p>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" style="background:#dc2626;color:white" onclick="clearDocuments()">
+        <span class="material-symbols-outlined">delete</span> Xóa tất cả tài liệu
+      </button>
+      <button class="btn btn-outline" onclick="closeModal('modal-clear-docs')">Hủy bỏ</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Clear Signature -->
+<div class="modal-overlay" id="modal-clear-sig">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Xóa chữ ký đã lưu?</div>
+    <div class="modal-desc">Chữ ký mặc định của bạn sẽ bị xóa. Bạn cần tạo lại khi ký tài liệu tiếp theo.</div>
+    <div class="modal-actions">
+      <button class="btn" style="background:#dc2626;color:white" onclick="clearSignature()">
+        <span class="material-symbols-outlined">ink_eraser</span> Xóa chữ ký
+      </button>
+      <button class="btn btn-outline" onclick="closeModal('modal-clear-sig')">Hủy bỏ</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Clear ALL -->
+<div class="modal-overlay" id="modal-clear-all">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" style="color:#dc2626">⚠️ Xóa toàn bộ dữ liệu</div>
+    <div class="modal-desc">Toàn bộ dữ liệu sẽ bị xóa vĩnh viễn: tài liệu, chữ ký, lịch sử, bản sao lưu và cài đặt.</div>
+    <div class="modal-warning">
+      <span class="material-symbols-outlined">error</span>
+      <p><strong>KHÔNG THỂ KHÔI PHỤC.</strong> Đây là thao tác xóa hoàn toàn. Hãy xuất dữ liệu ra file trước khi thực hiện.</p>
+    </div>
+    <div id="clearAllProgress" style="display:none">
+      <div style="padding:0 20px 8px;font-size:12px;color:var(--text-secondary);font-weight:600" id="clearProgressText">Đang xóa...</div>
+      <div class="progress-bar-wrap"><div class="progress-bar-inner" id="clearProgressBar"></div></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" style="background:#dc2626;color:white" onclick="clearAllData()">
+        <span class="material-symbols-outlined">delete_forever</span> Tôi hiểu, xóa tất cả
+      </button>
+      <button class="btn btn-outline" onclick="closeModal('modal-clear-all')">Hủy bỏ an toàn</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Profile Edit -->
+<div class="modal-overlay" id="modal-profile">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Chỉnh sửa hồ sơ</div>
+    <div class="modal-desc">Thông tin được lưu cục bộ trên thiết bị của bạn.</div>
+    <div style="padding:0 20px;display:flex;flex-direction:column;gap:12px;margin-bottom:20px">
+      <div>
+        <div style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px">Họ và tên</div>
+        <input id="profileNameInput" type="text" placeholder="Nhập họ tên..." style="width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:inherit;font-size:14px;outline:none;transition:var(--transition)" onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='var(--border)'"/>
+      </div>
+      <div>
+        <div style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px">Email</div>
+        <input id="profileEmailInput" type="email" placeholder="Nhập email..." style="width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:inherit;font-size:14px;outline:none;transition:var(--transition)" onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='var(--border)'"/>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="saveProfile()">
+        <span class="material-symbols-outlined">save</span> Lưu thay đổi
+      </button>
+      <button class="btn btn-outline" onclick="closeModal('modal-profile')">Hủy</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== JS ==================== -->
+<script>
+// ===== DATA =====
+const documents = [
+  { id: 1, name: 'Employment_Agreement.pdf', type: 'pdf', status: 'signed', date: '24 tháng 10, 2023', action: 'Đã ký vào' },
+  { id: 2, name: 'Sales_Contract_Draft.docx', type: 'docx', status: 'pending', date: '26 tháng 10, 2023', action: 'Đã gửi vào' },
+  { id: 3, name: 'NDA_TechCorp.pdf', type: 'pdf', status: 'signed', date: '20 tháng 10, 2023', action: 'Đã ký vào' },
+  { id: 4, name: 'Apartment_Lease_Final.pdf', type: 'pdf', status: 'signed', date: '15 tháng 10, 2023', action: 'Đã ký vào' },
+  { id: 5, name: 'Service_Agreement_v1.docx', type: 'docx', status: 'rejected', date: '01 tháng 10, 2023', action: 'Hết hạn vào' },
+  { id: 6, name: 'Hop_dong_thue_xe.pdf', type: 'pdf', status: 'signed', date: '10 tháng 10, 2023', action: 'Đã ký vào' },
+  { id: 7, name: 'Bien_ban_hop.docx', type: 'docx', status: 'pending', date: '28 tháng 10, 2023', action: 'Đã gửi vào' },
+];
+
+let currentFilter = 'all';
+let selectedMethod = 'draw';
+let currentSignature = null; // data url or text
+
+// ===== SCREENS =====
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// ===== TOAST =====
+function showToast(msg, icon = 'check_circle') {
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  document.getElementById('toastIcon').textContent = icon;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ===== DOC LIST =====
+function renderDocs(list) {
+  const el = document.getElementById('docList');
+  if (!list.length) {
+    el.innerHTML = '<div style="text-align:center;padding:40px 0;color:var(--text-muted)"><span class="material-symbols-outlined" style="font-size:48px;opacity:0.3">folder_open</span><p style="margin-top:8px;font-size:14px">Không có tài liệu nào</p></div>';
+    return;
+  }
+  el.innerHTML = list.map(doc => {
+    const iconClass = doc.type === 'pdf' ? 'pdf' : (doc.status === 'rejected' ? 'expired' : 'docx');
+    const iconName = doc.type === 'pdf' ? 'picture_as_pdf' : 'description';
+    const badgeMap = { signed: 'badge-signed', pending: 'badge-pending', rejected: 'badge-rejected' };
+    const statusMap = { signed: 'Đã ký', pending: 'Chờ ký', rejected: 'Từ chối' };
+    return `
+    <div class="doc-card" onclick="openDetail('${doc.name}','${statusMap[doc.status]}','${doc.type}')">
+      <div class="doc-icon ${iconClass}"><span class="material-symbols-outlined">${iconName}</span></div>
+      <div class="doc-info">
+        <div class="doc-name">${doc.name}</div>
+        <div class="doc-date">${doc.action} ${doc.date}</div>
+        <div class="doc-badge ${badgeMap[doc.status]}"><span class="badge-dot"></span>${statusMap[doc.status]}</div>
+      </div>
+      <button class="icon-btn" onclick="event.stopPropagation();showToast('Tùy chọn cho ${doc.name}','more_vert')">
+        <span class="material-symbols-outlined">more_vert</span>
+      </button>
+    </div>`;
+  }).join('');
+}
+
+function filterTab(filter, btn) {
+  currentFilter = filter;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  applyFilters();
+}
+
+function filterDocs() { applyFilters(); }
+
+function applyFilters() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  let list = documents;
+  if (currentFilter !== 'all') list = list.filter(d => d.status === currentFilter);
+  if (q) list = list.filter(d => d.name.toLowerCase().includes(q));
+  renderDocs(list);
+}
+
+function openDetail(name, status, type) {
+  document.getElementById('detailDocName').textContent = name;
+  showScreen('screen-detail');
+}
+
+// ===== UPLOAD =====
+function goToUpload() { showScreen('screen-upload'); }
+function simulateUpload() {
+  showToast('Đang mở thư mục...', 'folder_open');
+  setTimeout(() => showToast('Tính năng tải lên file thực tế cần backend','cloud_upload'), 1500);
+}
+
+// ===== SIGN =====
+function goToSign() { showScreen('screen-method'); }
+
+function selectMethod(method, el) {
+  selectedMethod = method;
+  document.querySelectorAll('.method-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function proceedMethod() {
+  if (selectedMethod === 'draw') showScreen('screen-draw');
+  else if (selectedMethod === 'type') showScreen('screen-type');
+  else if (selectedMethod === 'upload') { showScreen('screen-upload-sig'); loadGallery(); }
+}
+
+// =============================================
+// ===== UPLOAD IMAGE SIGNATURE ENGINE =====
+// =============================================
+
+let sigOriginalImage = null;   // original ImageData from file
+let sigRawCanvas = null;       // offscreen canvas holding original pixels
+let sigRotation = 0;           // 0,90,180,270
+let sigTintColor = '#0d1b3e';
+let sigRemoveBg = true;
+let sigInvert = false;
+let sigSelectedGalleryIdx = null;
+
+const SIG_GALLERY_KEY = 'kySo_sigGallery';
+
+function getGallery() {
+  try { return JSON.parse(localStorage.getItem(SIG_GALLERY_KEY) || '[]'); }
+  catch(e) { return []; }
+}
+function saveGallery(arr) {
+  localStorage.setItem(SIG_GALLERY_KEY, JSON.stringify(arr));
+}
+
+function switchSigTab(tab) {
+  document.getElementById('uploadTab').style.display = tab === 'upload' ? 'block' : 'none';
+  document.getElementById('galleryTab').style.display = tab === 'gallery' ? 'block' : 'none';
+  document.getElementById('tabUpload').classList.toggle('active', tab === 'upload');
+  document.getElementById('tabGallery').classList.toggle('active', tab === 'gallery');
+  if (tab === 'gallery') loadGallery();
+}
+
+function handleSigDrop(e) {
+  e.preventDefault();
+  document.getElementById('sigDropZoneUpload').classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) processImageFile(file);
+  else showToast('Vui lòng chọn file ảnh!', 'image_not_supported');
+}
+
+function loadSigImage(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  processImageFile(file);
+  event.target.value = '';
+}
+
+function processImageFile(file) {
+  showToast('Đang tải ảnh...', 'hourglass_top');
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      // Store original in offscreen canvas
+      sigRawCanvas = document.createElement('canvas');
+      sigRawCanvas.width = img.naturalWidth;
+      sigRawCanvas.height = img.naturalHeight;
+      sigRawCanvas.getContext('2d').drawImage(img, 0, 0);
+
+      // Reset controls
+      sigRotation = 0;
+      sigTintColor = '#0d1b3e';
+      sigRemoveBg = true;
+      sigInvert = false;
+      document.getElementById('btnRemoveBg').classList.add('active');
+      document.getElementById('btnInvert').classList.remove('active');
+      document.getElementById('sliderThreshold').value = 200;
+      document.getElementById('sliderContrast').value = 0;
+      document.getElementById('sliderBrightness').value = 0;
+      document.getElementById('sliderScale').value = 100;
+      document.querySelectorAll('.tint-btn').forEach((b,i) => b.classList.toggle('selected', i===0));
+      updateAdjustLabels();
+
+      // Show editor
+      document.getElementById('sigDropZoneUpload').style.display = 'none';
+      document.getElementById('sigEditor').style.display = 'block';
+
+      renderSigPreview();
+      showToast('Ảnh đã tải! Điều chỉnh theo ý muốn', 'check_circle');
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function renderSigPreview() {
+  if (!sigRawCanvas) return;
+
+  const threshold = parseInt(document.getElementById('sliderThreshold').value);
+  const contrast = parseInt(document.getElementById('sliderContrast').value);
+  const brightness = parseInt(document.getElementById('sliderBrightness').value);
+  const scale = parseInt(document.getElementById('sliderScale').value) / 100;
+
+  // Work on temp canvas with rotation
+  const srcW = sigRotation % 180 === 0 ? sigRawCanvas.width : sigRawCanvas.height;
+  const srcH = sigRotation % 180 === 0 ? sigRawCanvas.height : sigRawCanvas.width;
+
+  const tmp = document.createElement('canvas');
+  tmp.width = srcW; tmp.height = srcH;
+  const tctx = tmp.getContext('2d');
+
+  // Apply rotation
+  tctx.save();
+  tctx.translate(srcW/2, srcH/2);
+  tctx.rotate(sigRotation * Math.PI / 180);
+  tctx.drawImage(sigRawCanvas, -sigRawCanvas.width/2, -sigRawCanvas.height/2);
+  tctx.restore();
+
+  // Get pixels and apply effects
+  const imgData = tctx.getImageData(0, 0, srcW, srcH);
+  const data = imgData.data;
+
+  // Parse tint color
+  const tintR = parseInt(sigTintColor.slice(1,3), 16);
+  const tintG = parseInt(sigTintColor.slice(3,5), 16);
+  const tintB = parseInt(sigTintColor.slice(5,7), 16);
+
+  const cFactor = (259 * (contrast + 255)) / (255 * (259 - contrast));
+
+  for (let i = 0; i < data.length; i += 4) {
+    let r = data[i], g = data[i+1], b = data[i+2], a = data[i+3];
+
+    // Brightness
+    r = clamp(r + brightness * 2.55);
+    g = clamp(g + brightness * 2.55);
+    b = clamp(b + brightness * 2.55);
+
+    // Contrast
+    r = clamp(cFactor * (r - 128) + 128);
+    g = clamp(cFactor * (g - 128) + 128);
+    b = clamp(cFactor * (b - 128) + 128);
+
+    // Invert
+    if (sigInvert) { r = 255-r; g = 255-g; b = 255-b; }
+
+    // Remove white background: detect near-white pixels and make transparent
+    if (sigRemoveBg) {
+      const brightness_val = (r + g + b) / 3;
+      if (brightness_val > threshold) {
+        const alphaFactor = (brightness_val - threshold) / (255 - threshold);
+        a = clamp(a * (1 - alphaFactor));
+      }
+    }
+
+    // Apply tint: replace dark pixels with tint color
+    if (sigRemoveBg || sigInvert) {
+      const grey = (r + g + b) / 3;
+      const t = grey / 255; // 0=dark, 1=light
+      r = Math.round(tintR * (1 - t) + r * t);
+      g = Math.round(tintG * (1 - t) + g * t);
+      b = Math.round(tintB * (1 - t) + b * t);
+    }
+
+    data[i] = r; data[i+1] = g; data[i+2] = b; data[i+3] = a;
+  }
+
+  // Auto-crop tight bounding box
+  let minX = srcW, minY = srcH, maxX = 0, maxY = 0;
+  for (let y = 0; y < srcH; y++) {
+    for (let x = 0; x < srcW; x++) {
+      const a = imgData.data[(y * srcW + x) * 4 + 3];
+      if (a > 20) {
+        if (x < minX) minX = x; if (x > maxX) maxX = x;
+        if (y < minY) minY = y; if (y > maxY) maxY = y;
+      }
+    }
+  }
+
+  // If fully transparent (no signature pixels found), use full bounds
+  if (minX > maxX) { minX = 0; minY = 0; maxX = srcW-1; maxY = srcH-1; }
+
+  const padding = 12;
+  minX = Math.max(0, minX - padding); minY = Math.max(0, minY - padding);
+  maxX = Math.min(srcW-1, maxX + padding); maxY = Math.min(srcH-1, maxY + padding);
+  const cropW = maxX - minX; const cropH = maxY - minY;
+
+  // Draw to output canvas with scale
+  const outCanvas = document.getElementById('sigEditCanvas');
+  const maxW = outCanvas.parentElement.clientWidth || 320;
+  const displayScale = Math.min(1, maxW / cropW) * scale;
+  outCanvas.width = Math.round(cropW * displayScale);
+  outCanvas.height = Math.round(cropH * displayScale);
+  const octx = outCanvas.getContext('2d');
+  octx.clearRect(0, 0, outCanvas.width, outCanvas.height);
+
+  // Put processed image data onto temp2 then draw cropped
+  const tmp2 = document.createElement('canvas');
+  tmp2.width = srcW; tmp2.height = srcH;
+  tmp2.getContext('2d').putImageData(imgData, 0, 0);
+  octx.drawImage(tmp2, minX, minY, cropW, cropH, 0, 0, outCanvas.width, outCanvas.height);
+}
+
+function clamp(v) { return Math.max(0, Math.min(255, Math.round(v))); }
+
+function onAdjust() {
+  updateAdjustLabels();
+  renderSigPreview();
+}
+
+function updateAdjustLabels() {
+  document.getElementById('valThreshold').textContent = document.getElementById('sliderThreshold').value;
+  document.getElementById('valContrast').textContent = document.getElementById('sliderContrast').value;
+  document.getElementById('valBrightness').textContent = document.getElementById('sliderBrightness').value;
+  document.getElementById('valScale').textContent = document.getElementById('sliderScale').value + '%';
+}
+
+function toggleRemoveBg(btn) {
+  sigRemoveBg = !sigRemoveBg;
+  btn.classList.toggle('active', sigRemoveBg);
+  renderSigPreview();
+  showToast(sigRemoveBg ? 'Đã bật xóa nền' : 'Đã tắt xóa nền', 'auto_fix_high');
+}
+
+function toggleInvert(btn) {
+  sigInvert = !sigInvert;
+  btn.classList.toggle('active', sigInvert);
+  renderSigPreview();
+  showToast(sigInvert ? 'Đảo màu bật' : 'Đảo màu tắt', 'invert_colors');
+}
+
+function rotateSig() {
+  sigRotation = (sigRotation + 90) % 360;
+  renderSigPreview();
+  showToast('Đã xoay 90°', 'rotate_right');
+}
+
+function setTint(color, el) {
+  sigTintColor = color;
+  document.querySelectorAll('.tint-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  renderSigPreview();
+}
+
+function resetSigEdit() {
+  sigRotation = 0; sigTintColor = '#0d1b3e'; sigRemoveBg = true; sigInvert = false;
+  document.getElementById('btnRemoveBg').classList.add('active');
+  document.getElementById('btnInvert').classList.remove('active');
+  document.getElementById('sliderThreshold').value = 200;
+  document.getElementById('sliderContrast').value = 0;
+  document.getElementById('sliderBrightness').value = 0;
+  document.getElementById('sliderScale').value = 100;
+  document.querySelectorAll('.tint-btn').forEach((b,i) => b.classList.toggle('selected', i===0));
+  updateAdjustLabels();
+  renderSigPreview();
+  showToast('Đã đặt lại tất cả', 'restart_alt');
+}
+
+function getProcessedDataURL() {
+  const c = document.getElementById('sigEditCanvas');
+  return c ? c.toDataURL('image/png') : null;
+}
+
+function useUploadedSignature() {
+  if (!sigRawCanvas && sigSelectedGalleryIdx === null) {
+    showToast('Vui lòng chọn hoặc tải ảnh chữ ký!', 'image_not_supported');
+    return;
+  }
+  let dataUrl;
+  if (sigSelectedGalleryIdx !== null) {
+    const gallery = getGallery();
+    dataUrl = gallery[sigSelectedGalleryIdx]?.data;
+  } else {
+    dataUrl = getProcessedDataURL();
+  }
+  if (!dataUrl) { showToast('Lỗi xử lý ảnh!', 'error'); return; }
+  currentSignature = dataUrl;
+  // Update the preview sig in detail screen
+  const prevSig = document.getElementById('previewSig');
+  if (prevSig) prevSig.innerHTML = `<img src="${dataUrl}" style="max-height:40px;max-width:100%;object-fit:contain"/>`;
+  addHistory('Lưu chữ ký từ ảnh', 'image');
+  localStorage.setItem(STORAGE_KEYS.SIGNATURE, dataUrl);
+  showToast('Đã lưu chữ ký từ ảnh!', 'check_circle');
+  setTimeout(() => showScreen('screen-sign'), 500);
+}
+
+function saveToGallery() {
+  if (!sigRawCanvas) { showToast('Chưa có ảnh để lưu!', 'image_not_supported'); return; }
+  const dataUrl = getProcessedDataURL();
+  if (!dataUrl) return;
+  const gallery = getGallery();
+  gallery.unshift({ id: Date.now(), data: dataUrl, createdAt: new Date().toISOString(), label: 'Chữ ký ' + (gallery.length + 1) });
+  if (gallery.length > 20) gallery.pop();
+  saveGallery(gallery);
+  document.getElementById('galleryCount').textContent = gallery.length;
+  addHistory('Lưu chữ ký vào thư viện', 'bookmark_add');
+  showToast('Đã lưu vào thư viện!', 'bookmark_add');
+}
+
+function loadGallery() {
+  const gallery = getGallery();
+  document.getElementById('galleryCount').textContent = gallery.length;
+  const emptyEl = document.getElementById('sigGalleryEmpty');
+  const gridEl = document.getElementById('sigGalleryGrid');
+  if (!gallery.length) {
+    emptyEl.style.display = 'block'; gridEl.style.display = 'none'; return;
+  }
+  emptyEl.style.display = 'none';
+  gridEl.style.display = 'grid';
+  gridEl.innerHTML = gallery.map((item, i) => {
+    const d = new Date(item.createdAt);
+    return `<div class="sig-gallery-item${sigSelectedGalleryIdx===i?' selected':''}" onclick="selectGalleryItem(${i})">
+      <img src="${item.data}" style="width:100%;height:80px;object-fit:contain;display:block;padding:8px"/>
+      <div class="gal-check"><span class="material-symbols-outlined" style="font-size:12px">check</span></div>
+      <button class="gal-del" onclick="event.stopPropagation();deleteGalleryItem(${i})">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+      <div class="gal-label">${item.label || 'Chữ ký'} · ${d.toLocaleDateString('vi-VN')}</div>
+    </div>`;
+  }).join('');
+}
+
+function selectGalleryItem(idx) {
+  sigSelectedGalleryIdx = idx;
+  sigRawCanvas = null;
+  loadGallery();
+  // Show selected preview in upload tab's canvas
+  const gallery = getGallery();
+  if (gallery[idx]) {
+    const img = new Image();
+    img.onload = () => {
+      sigRawCanvas = document.createElement('canvas');
+      sigRawCanvas.width = img.naturalWidth; sigRawCanvas.height = img.naturalHeight;
+      sigRawCanvas.getContext('2d').drawImage(img, 0, 0);
+      document.getElementById('sigDropZoneUpload').style.display = 'none';
+      document.getElementById('sigEditor').style.display = 'block';
+      resetSigEdit();
+    };
+    img.src = gallery[idx].data;
+  }
+  showToast('Đã chọn chữ ký', 'check_circle');
+}
+
+function deleteGalleryItem(idx) {
+  const gallery = getGallery();
+  gallery.splice(idx, 1);
+  saveGallery(gallery);
+  if (sigSelectedGalleryIdx === idx) sigSelectedGalleryIdx = null;
+  else if (sigSelectedGalleryIdx > idx) sigSelectedGalleryIdx--;
+  loadGallery();
+  showToast('Đã xóa khỏi thư viện', 'delete');
+}
+
+// ===== CANVAS DRAW =====
+let drawing = false;
+let ctx, canvas;
+let strokeHistory = [];
+let currentPath = [];
+let drawColor = '#0d1b3e';
+let brushSize = 3;
+
+function initCanvas() {
+  canvas = document.getElementById('sigCanvas');
+  ctx = canvas.getContext('2d');
+  const wrapper = document.getElementById('canvasWrapper');
+
+  function resize() {
+    const rect = wrapper.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    canvas.style.width = rect.width + 'px';
+    canvas.style.height = rect.height + 'px';
+    ctx.scale(dpr, dpr);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    redrawAll();
+  }
+
+  resize();
+  window.addEventListener('resize', resize);
+
+  // Mouse
+  canvas.addEventListener('mousedown', startDraw);
+  canvas.addEventListener('mousemove', draw);
+  canvas.addEventListener('mouseup', endDraw);
+  canvas.addEventListener('mouseleave', endDraw);
+  // Touch
+  canvas.addEventListener('touchstart', e => { e.preventDefault(); startDraw(e.touches[0]); }, { passive: false });
+  canvas.addEventListener('touchmove', e => { e.preventDefault(); draw(e.touches[0]); }, { passive: false });
+  canvas.addEventListener('touchend', endDraw);
+}
+
+function getPos(e) {
+  const r = canvas.getBoundingClientRect();
+  return { x: e.clientX - r.left, y: e.clientY - r.top };
+}
+
+function startDraw(e) {
+  drawing = true;
+  currentPath = [];
+  const pos = getPos(e);
+  currentPath.push({ x: pos.x, y: pos.y, color: drawColor, size: brushSize, type: 'start' });
+  ctx.beginPath();
+  ctx.strokeStyle = drawColor;
+  ctx.lineWidth = brushSize;
+  ctx.moveTo(pos.x, pos.y);
+  document.getElementById('canvasPlaceholder').style.opacity = '0';
+  document.getElementById('canvasWrapper').classList.add('has-drawing');
+}
+
+function draw(e) {
+  if (!drawing) return;
+  const pos = getPos(e);
+  currentPath.push({ x: pos.x, y: pos.y, color: drawColor, size: brushSize, type: 'draw' });
+  ctx.lineTo(pos.x, pos.y);
+  ctx.stroke();
+}
+
+function endDraw() {
+  if (!drawing) return;
+  drawing = false;
+  if (currentPath.length > 0) {
+    strokeHistory.push([...currentPath]);
+    currentPath = [];
+  }
+}
+
+function redrawAll() {
+  if (!ctx) return;
+  const dpr = window.devicePixelRatio || 1;
+  ctx.clearRect(0, 0, canvas.width / dpr, canvas.height / dpr);
+  strokeHistory.forEach(stroke => {
+    if (!stroke.length) return;
+    ctx.beginPath();
+    stroke.forEach((pt, i) => {
+      ctx.strokeStyle = pt.color;
+      ctx.lineWidth = pt.size;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      if (pt.type === 'start' || i === 0) ctx.moveTo(pt.x, pt.y);
+      else { ctx.lineTo(pt.x, pt.y); ctx.stroke(); ctx.beginPath(); ctx.moveTo(pt.x, pt.y); }
+    });
+  });
+}
+
+function clearCanvas() {
+  strokeHistory = [];
+  currentPath = [];
+  if (ctx && canvas) {
+    const dpr = window.devicePixelRatio || 1;
+    ctx.clearRect(0, 0, canvas.width / dpr, canvas.height / dpr);
+  }
+  document.getElementById('canvasPlaceholder').style.opacity = '0.4';
+  document.getElementById('canvasWrapper').classList.remove('has-drawing');
+}
+
+function undoCanvas() {
+  if (strokeHistory.length === 0) return;
+  strokeHistory.pop();
+  redrawAll();
+  if (strokeHistory.length === 0) {
+    document.getElementById('canvasPlaceholder').style.opacity = '0.4';
+    document.getElementById('canvasWrapper').classList.remove('has-drawing');
+  }
+  showToast('Đã hoàn tác', 'undo');
+}
+
+function setColor(c, el) {
+  drawColor = c;
+  document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function setBrush(size, el) {
+  brushSize = size;
+  document.querySelectorAll('.brush-size-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function saveDrawSignature() {
+  if (strokeHistory.length === 0) {
+    showToast('Vui lòng ký tên trước!', 'edit_off');
+    return;
+  }
+  currentSignature = canvas.toDataURL();
+  showToast('Đã lưu chữ ký!', 'check_circle');
+  setTimeout(() => showScreen('screen-sign'), 600);
+}
+
+// ===== TYPE SIGNATURE =====
+let typedFontStyle = 'cursive';
+
+function updateTypedSig() {
+  const val = document.getElementById('typeInput').value || 'Tên của bạn';
+  const preview = document.getElementById('typedSigPreview');
+  preview.textContent = val;
+}
+
+function setFontStyle(style, el) {
+  typedFontStyle = style;
+  document.querySelectorAll('.font-style-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  const preview = document.getElementById('typedSigPreview');
+  const fontMap = {
+    cursive: "'Dancing Script', cursive",
+    bold: "'Playfair Display', serif",
+    thin: "'Be Vietnam Pro', sans-serif",
+    normal: "'Be Vietnam Pro', sans-serif"
+  };
+  const weightMap = { cursive: '600', bold: '800', thin: '300', normal: '400' };
+  preview.style.fontFamily = fontMap[style];
+  preview.style.fontWeight = weightMap[style];
+}
+
+function saveTypedSignature() {
+  const val = document.getElementById('typeInput').value;
+  if (!val.trim()) { showToast('Vui lòng nhập tên!', 'edit_off'); return; }
+  currentSignature = val;
+  document.getElementById('previewSig').textContent = val;
+  showToast('Đã lưu chữ ký!', 'check_circle');
+  setTimeout(() => showScreen('screen-sign'), 600);
+}
+
+// ===== SIGN DOCUMENT =====
+function insertSignature() {
+  const zone = document.getElementById('sigDropZone');
+  const isImage = currentSignature && typeof currentSignature === 'string' && currentSignature.startsWith('data:');
+  const sigText = currentSignature && !isImage ? currentSignature : null;
+
+  zone.classList.add('has-sig');
+  if (isImage) {
+    zone.innerHTML = `
+      <img src="${currentSignature}" style="max-height:60px;max-width:100%;object-fit:contain"/>
+      <p style="font-size:10px;color:var(--primary);font-weight:600;margin-top:4px">✓ Chữ ký đã đặt — Nhấn để thay đổi</p>`;
+  } else {
+    zone.innerHTML = `
+      <div class="dropped-sig">${sigText || 'Alexander Wright'}</div>
+      <p style="font-size:10px;color:var(--primary);font-weight:600">✓ Chữ ký đã đặt — Nhấn để thay đổi</p>`;
+  }
+  showToast('Đã đặt chữ ký!', 'draw');
+}
+
+function completeSigning() {
+  const zone = document.getElementById('sigDropZone');
+  if (!zone.classList.contains('has-sig')) {
+    showToast('Vui lòng đặt chữ ký vào tài liệu!', 'warning');
+    return;
+  }
+  // Add new doc to list
+  const newDoc = {
+    id: Date.now(),
+    name: 'Hop_dong_lao_dong.pdf',
+    type: 'pdf',
+    status: 'signed',
+    date: new Date().toLocaleDateString('vi-VN', { day: 'numeric', month: 'long', year: 'numeric' }),
+    action: 'Đã ký vào'
+  };
+  documents.unshift(newDoc);
+  saveDocuments();
+  addHistory('Đã ký tài liệu: Hop_dong_lao_dong.pdf', 'draw');
+  document.getElementById('signedTime').textContent = new Date().toLocaleString('vi-VN');
+  showScreen('screen-success');
+}
+
+// ===== INIT =====
+document.addEventListener('DOMContentLoaded', () => {
+  loadFromStorage();
+  renderDocs(documents);
+  loadSettings();
+  // Init canvas when draw screen shown
+  const observer = new MutationObserver(() => {
+    if (document.getElementById('screen-draw').classList.contains('active')) {
+      setTimeout(initCanvas, 100);
+    }
+  });
+  document.querySelectorAll('.screen').forEach(s => observer.observe(s, { attributes: true }));
+});
+
+// =============================================
+// ===== LOCAL STORAGE SYSTEM =====
+// =============================================
+
+const STORAGE_KEYS = {
+  DOCUMENTS: 'kySo_documents',
+  SIGNATURE: 'kySo_signature',
+  PROFILE: 'kySo_profile',
+  SETTINGS: 'kySo_settings',
+  HISTORY: 'kySo_history',
+  BACKUPS: 'kySo_backups',
+};
+
+// --- Save / Load Documents ---
+function saveDocuments() {
+  try {
+    localStorage.setItem(STORAGE_KEYS.DOCUMENTS, JSON.stringify(documents));
+    addHistory('Danh sách tài liệu đã được lưu', 'save');
+  } catch(e) { showToast('Lỗi lưu dữ liệu: ' + e.message, 'error'); }
+}
+
+function loadFromStorage() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEYS.DOCUMENTS);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      documents.length = 0;
+      parsed.forEach(d => documents.push(d));
+    }
+    // Load profile
+    const prof = localStorage.getItem(STORAGE_KEYS.PROFILE);
+    if (prof) {
+      const p = JSON.parse(prof);
+      document.getElementById('settingsName').textContent = p.name || 'Nguyễn Văn Thuận';
+      document.getElementById('settingsEmail').textContent = p.email || 'nguyen.thuan@example.com';
+      document.getElementById('settingsAvatar').textContent = (p.name || 'NT').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    }
+  } catch(e) { console.warn('Load storage error:', e); }
+}
+
+function loadSettings() {
+  try {
+    const s = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+    if (s) {
+      const set = JSON.parse(s);
+      if (set.darkMode) { document.getElementById('darkModeToggle').classList.add('on'); applyDark(true); }
+      if (set.notifications === false) document.getElementById('notiToggle').classList.remove('on');
+      if (set.biometric) document.getElementById('bioToggle').classList.add('on');
+      if (set.autoSave === false) document.getElementById('autoSaveToggle').classList.remove('on');
+    }
+  } catch(e) {}
+}
+
+function saveSetting(key, value) {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || '{}');
+    s[key] = value;
+    localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(s));
+  } catch(e) {}
+}
+
+// --- History ---
+function addHistory(text, icon = 'info') {
+  try {
+    const h = JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY) || '[]');
+    h.unshift({ text, icon, time: new Date().toISOString() });
+    if (h.length > 100) h.pop();
+    localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(h));
+  } catch(e) {}
+}
+
+function buildHistory() {
+  try {
+    const h = JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY) || '[]');
+    const el = document.getElementById('historyList');
+    if (!h.length) {
+      el.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-muted)"><span class="material-symbols-outlined" style="font-size:48px;opacity:0.3">history</span><p style="margin-top:8px;font-size:14px">Chưa có lịch sử</p></div>';
+      return;
+    }
+    el.innerHTML = '<div class="timeline">' + h.map(item => {
+      const d = new Date(item.time);
+      const timeStr = d.toLocaleString('vi-VN');
+      return `<div class="timeline-item">
+        <div class="timeline-dot secondary"><span class="material-symbols-outlined">${item.icon}</span></div>
+        <div class="timeline-text">${item.text}</div>
+        <div class="timeline-time">${timeStr}</div>
+      </div>`;
+    }).join('') + '</div>';
+  } catch(e) {}
+}
+
+// --- Backups ---
+function getBackups() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.BACKUPS) || '[]'); }
+  catch(e) { return []; }
+}
+
+function saveBackups(arr) {
+  localStorage.setItem(STORAGE_KEYS.BACKUPS, JSON.stringify(arr));
+}
+
+function createBackup() {
+  const backups = getBackups();
+  const snapshot = {
+    id: Date.now(),
+    createdAt: new Date().toISOString(),
+    documents: [...documents],
+    profile: JSON.parse(localStorage.getItem(STORAGE_KEYS.PROFILE) || '{}'),
+    settings: JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || '{}'),
+    docCount: documents.length,
+    signedCount: documents.filter(d => d.status === 'signed').length,
+  };
+  backups.unshift(snapshot);
+  if (backups.length > 10) backups.pop(); // giữ tối đa 10 bản
+  saveBackups(backups);
+  addHistory('Tạo bản sao lưu #' + snapshot.id, 'backup');
+  showToast('Đã tạo bản sao lưu!', 'backup');
+  renderBackupList();
+  refreshSettings();
+}
+
+function renderBackupList() {
+  const backups = getBackups();
+  const listEl = document.getElementById('backupList');
+  const restoreEl = document.getElementById('restoreList');
+  if (!backups.length) {
+    const empty = '<div style="padding:20px;text-align:center;color:var(--text-muted);font-size:13px">Chưa có bản sao lưu nào</div>';
+    if (listEl) listEl.innerHTML = empty;
+    if (restoreEl) restoreEl.innerHTML = empty;
+    return;
+  }
+  const items = backups.map((b, i) => {
+    const d = new Date(b.createdAt);
+    const size = Math.round(JSON.stringify(b).length / 1024 * 10) / 10;
+    return `<div class="backup-item">
+      <div class="backup-item-icon"><span class="material-symbols-outlined">folder_zip</span></div>
+      <div style="flex:1;min-width:0">
+        <div class="backup-item-name">Bản sao lưu ${i === 0 ? '(Mới nhất)' : '#' + (i+1)}</div>
+        <div class="backup-item-meta">${d.toLocaleString('vi-VN')} · ${b.docCount} tài liệu</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+        <div class="backup-item-size">${size} KB</div>
+        <div style="display:flex;gap:4px">
+          <button onclick="restoreFromBackup(${b.id})" style="font-size:10px;font-weight:700;color:var(--primary);background:rgba(15,79,214,0.08);border:none;border-radius:6px;padding:3px 8px;cursor:pointer;font-family:inherit">Phục hồi</button>
+          <button onclick="deleteBackup(${b.id})" style="font-size:10px;font-weight:700;color:#dc2626;background:rgba(239,68,68,0.08);border:none;border-radius:6px;padding:3px 8px;cursor:pointer;font-family:inherit">Xóa</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  if (listEl) listEl.innerHTML = items;
+  if (restoreEl) restoreEl.innerHTML = items;
+}
+
+function restoreFromBackup(id) {
+  const backups = getBackups();
+  const b = backups.find(x => x.id === id);
+  if (!b) { showToast('Không tìm thấy bản sao lưu!', 'error'); return; }
+  // Restore
+  documents.length = 0;
+  b.documents.forEach(d => documents.push(d));
+  saveDocuments();
+  if (b.profile) localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(b.profile));
+  if (b.settings) localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(b.settings));
+  loadFromStorage();
+  loadSettings();
+  renderDocs(documents);
+  addHistory('Phục hồi từ bản sao lưu ' + new Date(b.createdAt).toLocaleDateString('vi-VN'), 'restore');
+  closeModal('modal-restore');
+  refreshSettings();
+  showToast('Phục hồi thành công! ' + b.docCount + ' tài liệu', 'check_circle');
+}
+
+function deleteBackup(id) {
+  let backups = getBackups();
+  backups = backups.filter(x => x.id !== id);
+  saveBackups(backups);
+  renderBackupList();
+  refreshSettings();
+  showToast('Đã xóa bản sao lưu', 'delete');
+}
+
+// --- Export / Import ---
+function exportBackup() {
+  const data = {
+    exportedAt: new Date().toISOString(),
+    appVersion: '2.0.0',
+    documents,
+    profile: JSON.parse(localStorage.getItem(STORAGE_KEYS.PROFILE) || '{}'),
+    settings: JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || '{}'),
+    history: JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY) || '[]'),
+    backups: getBackups(),
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `kyso-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  addHistory('Xuất dữ liệu ra file .json', 'download');
+  showToast('Đang tải file xuất...', 'download');
+}
+
+function importBackup(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!data.documents) throw new Error('File không hợp lệ');
+      documents.length = 0;
+      data.documents.forEach(d => documents.push(d));
+      saveDocuments();
+      if (data.profile) localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(data.profile));
+      if (data.settings) localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(data.settings));
+      if (data.history) localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(data.history));
+      if (data.backups) saveBackups(data.backups);
+      loadFromStorage();
+      loadSettings();
+      renderDocs(documents);
+      refreshSettings();
+      addHistory('Nhập dữ liệu từ file: ' + file.name, 'upload');
+      showToast('Nhập dữ liệu thành công!', 'check_circle');
+    } catch(err) {
+      showToast('Lỗi: File không hợp lệ!', 'error');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+// --- Clear Functions ---
+function clearDocuments() {
+  documents.length = 0;
+  documents.push(...[
+    // keep empty — user wiped it
+  ]);
+  saveDocuments();
+  renderDocs(documents);
+  closeModal('modal-clear-docs');
+  addHistory('Đã xóa toàn bộ tài liệu', 'folder_delete');
+  refreshSettings();
+  showToast('Đã xóa tất cả tài liệu', 'delete');
+}
+
+function clearSignature() {
+  localStorage.removeItem(STORAGE_KEYS.SIGNATURE);
+  currentSignature = null;
+  addHistory('Đã xóa chữ ký đã lưu', 'ink_eraser');
+  closeModal('modal-clear-sig');
+  showToast('Đã xóa chữ ký', 'ink_eraser');
+}
+
+function clearAllData() {
+  const progressEl = document.getElementById('clearAllProgress');
+  const bar = document.getElementById('clearProgressBar');
+  const txt = document.getElementById('clearProgressText');
+  progressEl.style.display = 'block';
+  const steps = [
+    { label: 'Đang xóa tài liệu...', pct: 20, key: STORAGE_KEYS.DOCUMENTS },
+    { label: 'Đang xóa chữ ký...', pct: 40, key: STORAGE_KEYS.SIGNATURE },
+    { label: 'Đang xóa lịch sử...', pct: 60, key: STORAGE_KEYS.HISTORY },
+    { label: 'Đang xóa bản sao lưu...', pct: 80, key: STORAGE_KEYS.BACKUPS },
+    { label: 'Đang xóa cài đặt...', pct: 95, key: STORAGE_KEYS.SETTINGS },
+    { label: 'Hoàn tất!', pct: 100, key: null },
+  ];
+  let i = 0;
+  function doStep() {
+    if (i >= steps.length) {
+      // Also remove profile
+      localStorage.removeItem(STORAGE_KEYS.PROFILE);
+      documents.length = 0;
+      currentSignature = null;
+      renderDocs(documents);
+      setTimeout(() => {
+        closeModal('modal-clear-all');
+        progressEl.style.display = 'none';
+        bar.style.width = '0%';
+        refreshSettings();
+        showToast('Đã xóa toàn bộ dữ liệu', 'delete_forever');
+      }, 500);
+      return;
+    }
+    const step = steps[i];
+    txt.textContent = step.label;
+    bar.style.width = step.pct + '%';
+    if (step.key) localStorage.removeItem(step.key);
+    i++;
+    setTimeout(doStep, 350);
+  }
+  doStep();
+}
+
+// --- Profile ---
+function saveProfile() {
+  const name = document.getElementById('profileNameInput').value.trim();
+  const email = document.getElementById('profileEmailInput').value.trim();
+  if (!name) { showToast('Vui lòng nhập tên!', 'edit_off'); return; }
+  const profile = { name, email };
+  localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(profile));
+  document.getElementById('settingsName').textContent = name;
+  document.getElementById('settingsEmail').textContent = email || '—';
+  document.getElementById('settingsAvatar').textContent = name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  addHistory('Cập nhật hồ sơ: ' + name, 'person');
+  closeModal('modal-profile');
+  showToast('Đã lưu hồ sơ!', 'person');
+}
+
+// --- Settings toggles ---
+function toggleDarkMode(btn) {
+  const isOn = btn.classList.toggle('on');
+  applyDark(isOn);
+  saveSetting('darkMode', isOn);
+  showToast(isOn ? 'Đã bật giao diện tối' : 'Đã tắt giao diện tối', 'dark_mode');
+}
+
+function applyDark(on) {
+  document.documentElement.classList.toggle('dark', on);
+}
+
+function toggleSetting(btnId, key) {
+  const btn = document.getElementById(btnId);
+  const isOn = btn.classList.toggle('on');
+  saveSetting(key, isOn);
+  const labelMap = { notifications: 'Thông báo', biometric: 'Sinh trắc học', autoSave: 'Tự động lưu' };
+  showToast((isOn ? 'Đã bật ' : 'Đã tắt ') + (labelMap[key] || key), isOn ? 'toggle_on' : 'toggle_off');
+}
+
+// --- Refresh Settings UI ---
+function refreshSettings() {
+  // Storage stats
+  let totalSize = 0;
+  Object.values(STORAGE_KEYS).forEach(k => {
+    const v = localStorage.getItem(k);
+    if (v) totalSize += v.length;
+  });
+  const kb = Math.round(totalSize / 1024 * 10) / 10;
+  const pct = Math.min(100, Math.round(kb / 51.2)); // ~5MB = 5120KB
+  document.getElementById('storageUsed').textContent = kb + ' KB đã dùng';
+  document.getElementById('storagePercent').textContent = pct + '%';
+  document.getElementById('storageFill').style.width = pct + '%';
+  document.getElementById('statDocCount').textContent = documents.length;
+  document.getElementById('statSignedCount').textContent = documents.filter(d=>d.status==='signed').length;
+  const bc = getBackups().length;
+  document.getElementById('statBackupCount').textContent = bc;
+  document.getElementById('backupCountBadge').textContent = bc + ' bản';
+  // Last backup
+  const backups = getBackups();
+  if (backups.length) {
+    const last = new Date(backups[0].createdAt);
+    document.getElementById('lastBackupDesc').textContent = 'Lần cuối: ' + last.toLocaleDateString('vi-VN');
+  } else {
+    document.getElementById('lastBackupDesc').textContent = 'Chưa có bản sao lưu';
+  }
+  // Profile
+  const prof = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROFILE) || '{}');
+  if (prof.name) {
+    document.getElementById('profileNameInput').value = prof.name;
+    document.getElementById('profileEmailInput').value = prof.email || '';
+  }
+}
+
+// --- Modals ---
+function openModal(id) {
+  if (id === 'modal-backup' || id === 'modal-restore') renderBackupList();
+  if (id === 'modal-profile') refreshSettings();
+  document.getElementById(id).classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+// Close modal when clicking overlay
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) overlay.classList.remove('open');
+  });
+});
+</script>
+</body>
+</html>
